@@ -283,7 +283,7 @@
       ]
     },
     {
-      "institution": "Department of Biomedical Engineering, New Jersey Institute of Technology",
+      "institution": "Department of Biomedical Engineering, New Jersey Institute of Technology, Newark, NJ 07102, USA",
       "canonical_name": "New Jersey Institute of Technology",
       "score": 1.0,
       "status": "assessed",
@@ -320,6 +320,7 @@
       "scope": "20c0059f795bde66da3fbd4efb7e4735d9db29ee410406007b1d8a8e2fbe24d5",
       "aliases": [
         "department of biomedical engineering, new jersey institute of technology",
+        "department of biomedical engineering, new jersey institute of technology, newark, nj 07102, usa",
         "new jersey institute of technology"
       ]
     },
