@@ -283,6 +283,47 @@
       ]
     },
     {
+      "institution": "Department of Biomedical Engineering, New Jersey Institute of Technology",
+      "canonical_name": "New Jersey Institute of Technology",
+      "score": 1.0,
+      "status": "assessed",
+      "confidence": 0.9,
+      "reason": "NJIT shows exceptional sustained research strength in robotics and machine intelligence, evidenced by an R1 Carnegie classification and dedicated research cluster with multiple centers, institutes, and labs. Two distinct official pages document this: the research homepage cites the R1 rating and a Robotics and Machine Intelligence cluster, while a dedicated cluster page details concrete robotics research, centers (AI Research, Rehabilitation Robotics), and labs.",
+      "sources": [
+        "https://research.njit.edu",
+        "https://research.njit.edu/robotics-and-machine-intelligence"
+      ],
+      "identity_sources": [
+        "https://ror.org/05e74xb87"
+      ],
+      "identity_evidence": [],
+      "evidence": [
+        {
+          "source": "https://research.njit.edu",
+          "quote": "Highest NJIT Earns Highest Research Rating (R1) Source: Carnegie Classification $167M total research expenditures in FY2023"
+        },
+        {
+          "source": "https://research.njit.edu",
+          "quote": "The university aims for national and international prominence in research through new discoveries in areas ranging from medical sensors and devices to robotics, to nanotechnology, to cybersecurity, to next-generation materials"
+        },
+        {
+          "source": "https://research.njit.edu/robotics-and-machine-intelligence",
+          "quote": "This research cluster includes human machine interface, cyber-human systems, robotics: bioinspired, medical, social and industrial autonomous systems, intelligent infrastructure, artificial intelligence, machine learning, and augmented and virtual reality."
+        },
+        {
+          "source": "https://research.njit.edu/robotics-and-machine-intelligence",
+          "quote": "Centers Center for AI Research https://research.njit.edu/ai/ Intelligent Transportation Systems (ITS) Resource Center https://transportation.njit.edu/itsrc/ Center for Rehabilitation Robotics https://research.njit.edu/rehabilitation/"
+        }
+      ],
+      "assessed_on": "2026-12-01T18:00:22.795874+08:00",
+      "deferred": false,
+      "scope": "20c0059f795bde66da3fbd4efb7e4735d9db29ee410406007b1d8a8e2fbe24d5",
+      "aliases": [
+        "department of biomedical engineering, new jersey institute of technology",
+        "new jersey institute of technology"
+      ]
+    },
+    {
       "institution": "Shanghai Innovation Institute",
       "canonical_name": "Shanghai Innovation Institute",
       "score": 0.8,
