@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 import threading
 import time
 from collections.abc import Callable
@@ -36,16 +37,31 @@ class RateLimiter:
         if delay:
             time.sleep(delay)
 
+    def backoff(self, delay: float) -> None:
+        """Push back subsequent requests after a rate-limit signal (e.g. HTTP 429)."""
+        if delay <= 0:
+            return
+        with self._lock:
+            self._next = max(self._next, time.monotonic() + delay)
 
-def retry_delay(value: str | None, attempt: int) -> float:
-    try:
-        delay = float(value) if value else 2**attempt
-    except ValueError:
+
+def retry_delay(value: str | None, attempt: int, *, status_code: int | None = None) -> float:
+    parsed: float | None = None
+    if value:
         try:
-            delay = (parsedate_to_datetime(value) - datetime.now(UTC)).total_seconds()
-        except (TypeError, ValueError, OverflowError):
-            delay = 2**attempt
-    return max(0, min(delay, 60))
+            parsed = float(value)
+        except ValueError:
+            try:
+                parsed = (parsedate_to_datetime(value) - datetime.now(UTC)).total_seconds()
+            except (TypeError, ValueError, OverflowError):
+                parsed = None
+    if status_code == 429:
+        # Shared runner IPs frequently hit arXiv rate-limit windows longer than 1-2s.
+        floor = min(5 * (2**attempt), 60) + random.uniform(0.25, 1.5)
+        delay = max(parsed, floor) if parsed is not None else floor
+    else:
+        delay = parsed if parsed is not None else 2**attempt
+    return max(0.0, min(delay, 60.0))
 
 
 def request(
@@ -78,12 +94,17 @@ def request(
             after_attempt(reservation, response)
         if response.is_success:
             return response
+        delay = retry_delay(
+            response.headers.get("retry-after"), attempt, status_code=response.status_code
+        )
+        if response.status_code == 429:
+            limiter.backoff(delay)
         if response.status_code not in RETRYABLE or attempt + 1 == attempts:
             raise ServiceError(
                 f"{service}: HTTP {response.status_code}",
                 retryable=response.status_code in RETRYABLE,
-                delay=retry_delay(response.headers.get("retry-after"), attempt),
+                delay=delay,
                 fatal=service in {"Jev", "DeepSeek"} and response.status_code in {401, 402, 403},
             )
-        time.sleep(retry_delay(response.headers.get("retry-after"), attempt))
+        time.sleep(delay)
     raise AssertionError("unreachable")

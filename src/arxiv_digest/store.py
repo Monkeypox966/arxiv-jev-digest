@@ -76,6 +76,8 @@ class Store:
                 scope TEXT NOT NULL, alias TEXT NOT NULL, name TEXT NOT NULL,
                 PRIMARY KEY(scope, alias, name)
             );
+            CREATE INDEX IF NOT EXISTS idx_outbox_recipient_status
+                ON outbox(recipient, status);
         """)
         columns = {row[1] for row in self.db.execute("PRAGMA table_info(outbox)")}
         for column in ("source", "announcement"):
@@ -159,8 +161,12 @@ class Store:
             "SELECT payload, created FROM cache WHERE kind=? AND key=?", (kind, key)
         ).fetchone()
         if row and max_age_hours is not None:
-            cutoff = (now or datetime.now(UTC)) - timedelta(hours=max_age_hours)
-            if datetime.fromisoformat(row[1]) <= cutoff:
+            current = (now or datetime.now(UTC)).astimezone(UTC)
+            cutoff = current - timedelta(hours=max_age_hours)
+            created = datetime.fromisoformat(row[1])
+            if created.tzinfo is None:
+                created = created.replace(tzinfo=UTC)
+            if created.astimezone(UTC) <= cutoff:
                 return None
         return json.loads(row[0]) if row else None
 
@@ -535,8 +541,17 @@ class Store:
 
     def prune(self, days: int, *, now: datetime | None = None):
         cutoff = ((now or datetime.now(UTC)).astimezone(UTC) - timedelta(days=days)).isoformat()
+        deleted = 0
         with self.db:
-            self.db.execute("DELETE FROM cache WHERE created < ?", (cutoff,))
-            self.db.execute("DELETE FROM outbox WHERE status='sent' AND created < ?", (cutoff,))
-            self.db.execute("DELETE FROM metadata_retry WHERE updated < ?", (cutoff,))
-            self.db.execute("DELETE FROM assessment_retry WHERE updated < ?", (cutoff,))
+            deleted += self.db.execute("DELETE FROM cache WHERE created < ?", (cutoff,)).rowcount
+            deleted += self.db.execute(
+                "DELETE FROM outbox WHERE status='sent' AND created < ?", (cutoff,)
+            ).rowcount
+            deleted += self.db.execute(
+                "DELETE FROM metadata_retry WHERE updated < ?", (cutoff,)
+            ).rowcount
+            deleted += self.db.execute(
+                "DELETE FROM assessment_retry WHERE updated < ?", (cutoff,)
+            ).rowcount
+        if deleted >= 100:
+            self.db.execute("VACUUM")

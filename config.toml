@@ -101,6 +101,7 @@ text = "The primary topic is aerial flight, wheeled driving, surgical manipulati
 [deepseek]
 base_url = "https://api.deepseek.com"
 model = "deepseek-flash"
+fallback_model = "deepseek-v4-pro" # Escalate on final retry if primary model fails validation.
 language = "简体中文"
 concurrency = 3
 requests_per_minute = 60

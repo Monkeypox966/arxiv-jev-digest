@@ -70,6 +70,7 @@ def test_real_git_state_roundtrip_without_credentials_on_disk(tmp_path, monkeypa
 
 def test_remote_failure_is_not_treated_as_empty_history(tmp_path, monkeypatch, state_module):
     original_git = state_module.git
+    monkeypatch.setattr(state_module.time, "sleep", lambda _: None)
 
     def failing_git(*args, **kwargs):
         if args[:3] == ("remote", "add", "origin"):
@@ -84,3 +85,34 @@ def test_remote_failure_is_not_treated_as_empty_history(tmp_path, monkeypatch, s
     with pytest.raises(RuntimeError, match="ls-remote failed"):
         state_module.main(["load"])
     assert not (tmp_path / ".state/digest.sqlite3").exists()
+
+
+def test_state_push_retries_transient_failure(tmp_path, monkeypatch, state_module):
+    remote = tmp_path / "remote.git"
+    subprocess.run(["git", "init", "--bare", str(remote)], check=True, capture_output=True)
+    original_git = state_module.git
+    monkeypatch.setattr(state_module.time, "sleep", lambda _: None)
+    push_attempts = 0
+
+    def flaky_git(*args, **kwargs):
+        nonlocal push_attempts
+        if args[:3] == ("remote", "add", "origin"):
+            args = (*args[:3], str(remote))
+        if args and args[0] == "push":
+            push_attempts += 1
+            if push_attempts == 1:
+                raise RuntimeError("State git operation push failed (exit 128)")
+        return original_git(*args, **kwargs)
+
+    monkeypatch.setattr(state_module, "git", flaky_git)
+    monkeypatch.setenv("GH_TOKEN", "fake-test-token")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "test/repository")
+    workspace = tmp_path / "run"
+    workspace.mkdir()
+    (workspace / "config.toml").write_text('state_dir = ".state"', encoding="utf-8")
+    monkeypatch.chdir(workspace)
+    state_module.main(["load"])
+    with Store(workspace / ".state") as store:
+        store.cache("decision", "key", {"score": 0.9})
+    state_module.main(["save"])
+    assert push_attempts == 2

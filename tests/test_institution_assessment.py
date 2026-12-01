@@ -232,3 +232,45 @@ def test_pipeline_assesses_unlisted_before_top_k_and_skips_manual_names(
     report = json.loads((Path(result["output_dir"]) / "digest.json").read_text("utf-8"))
     assert calls == ["Novel"]
     assert report["papers"][0]["paper"]["id"] == other.id
+
+
+def test_institution_identity_accepts_null_unknown_fields_and_trailing_slash():
+    from arxiv_digest.models import InstitutionIdentity
+
+    unknown = InstitutionIdentity.model_validate_json(
+        json.dumps(
+            {
+                "canonical_name": None,
+                "website": None,
+                "confidence": 0.2,
+                "ambiguous": True,
+                "evidence": None,
+            }
+        )
+    )
+    assert unknown.canonical_name == ""
+    assert unknown.website == ""
+    assert unknown.evidence == []
+
+
+def test_evidence_bfs_uses_secondary_link_when_first_fails(config, monkeypatch):
+    with Store(config.state_dir) as store:
+        assessor = InstitutionAssessor(config, None, Model(), store, now=NOW)
+        home_html = (
+            "<main><p>"
+            + QUOTE
+            + '</p><a href="/robotics-broken">Robotics</a>'
+            + '<a href="/research-ok">Research</a></main>'
+        )
+
+        def fetch(url):
+            if url == WEBSITE:
+                return home_html, WEBSITE
+            if "robotics-broken" in url:
+                raise ServiceError("timeout")
+            return "<main>" + QUOTE + " Second page achievements.</main>", url
+
+        monkeypatch.setattr(assessor.web, "fetch_html", fetch)
+        pages = assessor.evidence(WEBSITE)
+    assert WEBSITE in pages
+    assert any("research-ok" in url for url in pages)

@@ -6,6 +6,7 @@ import json
 import logging
 import re
 import socket
+import unicodedata
 from datetime import datetime
 from importlib.resources import files
 from urllib.parse import urljoin, urlsplit
@@ -15,13 +16,15 @@ from bs4 import BeautifulSoup
 from pypdf import PdfReader
 from pypdf.errors import PyPdfError
 
+from . import http
 from .clients import DeepSeekClient, fingerprint
 from .config import Config
-from .http import RateLimiter, ServiceError
+from .http import RETRYABLE, RateLimiter, ServiceError, retry_delay
 from .models import Paper, PaperDetails
 from .store import Store
 
 LOG = logging.getLogger(__name__)
+logging.getLogger("pypdf").setLevel(logging.ERROR)
 SOURCE_ERRORS = (httpx.HTTPError, OSError, ValueError, ServiceError, PyPdfError)
 APPENDIX_HEADING = re.compile(
     r"(?im)^[ \t]*(?:appendi(?:x|ces)(?:[ \t]+[A-Z](?:[.:][ \t]*[^\n]{0,120})?)?"
@@ -30,7 +33,39 @@ APPENDIX_HEADING = re.compile(
 
 
 def normalize_text(value: str) -> str:
-    return " ".join(value.split()).casefold()
+    return " ".join(unicodedata.normalize("NFKC", value).split()).casefold()
+
+
+def _strip_diacritics(value: str) -> str:
+    return "".join(
+        ch for ch in unicodedata.normalize("NFKD", value) if unicodedata.category(ch) != "Mn"
+    )
+
+
+def normalize_url_key(url: str) -> str:
+    parts = urlsplit(url.strip())
+    host = (parts.hostname or "").lower()
+    port = f":{parts.port}" if parts.port else ""
+    path = parts.path.rstrip("/")
+    query = f"?{parts.query}" if parts.query else ""
+    return f"{parts.scheme.lower()}://{host}{port}{path}{query}"
+
+
+def institution_in_source(institution: str, document: str) -> bool:
+    """Confirm institution appears in document, tolerating PDF line-wrap hyphens and diacritics."""
+    needle = normalize_text(institution)
+    if not needle:
+        return False
+    source = normalize_text(document)
+    if needle in source:
+        return True
+    dehyphenated = normalize_text(re.sub(r"-\s+", "", document))
+    if needle in dehyphenated:
+        return True
+    plain_needle = _strip_diacritics(needle)
+    return plain_needle in _strip_diacritics(source) or plain_needle in _strip_diacritics(
+        dehyphenated
+    )
 
 
 def public_url(value: str) -> bool:
@@ -86,16 +121,35 @@ def text_urls(text: str) -> list[str]:
 
 def checked_details(raw: str, paper: Paper, document: str, candidates: list[str]) -> PaperDetails:
     payload = json.loads(raw)
-    if isinstance(payload, dict) and isinstance(payload.get("affiliations"), list):
-        for item in payload["affiliations"]:
-            if isinstance(item, dict):
-                item.pop("authors", None)
+    if isinstance(payload, dict):
+        if payload.get("affiliations") is None:
+            payload["affiliations"] = []
+        if payload.get("notes") is None:
+            payload["notes"] = []
+        elif isinstance(payload.get("notes"), list):
+            payload["notes"] = [
+                item.strip() for item in payload["notes"] if isinstance(item, str) and item.strip()
+            ]
+        if isinstance(payload.get("affiliations"), list):
+            cleaned = []
+            for item in payload["affiliations"]:
+                if isinstance(item, dict):
+                    item.pop("authors", None)
+                    inst = item.get("institution")
+                    if isinstance(inst, str) and not inst.strip():
+                        continue
+                cleaned.append(item)
+            payload["affiliations"] = cleaned
     details = PaperDetails.model_validate(payload)
-    if details.project_url and details.project_url not in candidates:
-        raise ValueError("Project URL must be present in the supplied source links")
-    source = normalize_text(document)
+    if details.project_url:
+        if details.project_url not in candidates:
+            candidate_map = {normalize_url_key(url): url for url in candidates}
+            matched = candidate_map.get(normalize_url_key(details.project_url))
+            if not matched:
+                raise ValueError("Project URL must be present in the supplied source links")
+            details.project_url = matched
     for affiliation in details.affiliations:
-        if normalize_text(affiliation.institution) not in source:
+        if not institution_in_source(affiliation.institution, document):
             raise ValueError("Institution must be quoted verbatim from the source")
         # Individual author mapping is deliberately neither requested nor validated.
         affiliation.authors = []
@@ -287,49 +341,86 @@ class Enricher:
                 raise ValueError("Refusing non-public web source")
             if urlsplit(url).hostname not in {"arxiv.org", "export.arxiv.org"}:
                 ensure_public_host(url)
-            self.limiter.wait()
-            with self.client.stream(
-                "GET", url, timeout=self.config.enrichment.timeout_seconds, follow_redirects=False
-            ) as response:
-                if response.status_code in {301, 302, 303, 307, 308}:
-                    url = urljoin(url, response.headers.get("location", ""))
-                    continue
-                response.raise_for_status()
-                kind = response.headers.get("content-type", "text/html").lower()
-                if not any(value in kind for value in ("text/html", "text/plain", "xhtml")):
-                    raise ValueError("Expected an HTML or text page")
-                data = bytearray()
-                for chunk in response.iter_bytes():
-                    data.extend(chunk)
-                    if len(data) > 2 * 1024 * 1024:
-                        raise ValueError("Web page exceeds extraction limit")
-                return data.decode(response.encoding or "utf-8", errors="replace"), str(
-                    response.url
-                )
+            for attempt in range(2):
+                self.limiter.wait()
+                with self.client.stream(
+                    "GET",
+                    url,
+                    timeout=self.config.enrichment.timeout_seconds,
+                    follow_redirects=False,
+                ) as response:
+                    if response.status_code in {301, 302, 303, 307, 308}:
+                        url = urljoin(url, response.headers.get("location", ""))
+                        break
+                    if response.status_code in RETRYABLE and attempt == 0:
+                        delay = retry_delay(
+                            response.headers.get("retry-after"),
+                            attempt,
+                            status_code=response.status_code,
+                        )
+                        if response.status_code == 429:
+                            self.limiter.backoff(delay)
+                        http.time.sleep(delay)
+                        continue
+                    response.raise_for_status()
+                    kind = response.headers.get("content-type", "text/html").lower()
+                    if not any(value in kind for value in ("text/html", "text/plain", "xhtml")):
+                        raise ValueError("Expected an HTML or text page")
+                    data = bytearray()
+                    for chunk in response.iter_bytes():
+                        data.extend(chunk)
+                        if len(data) > 2 * 1024 * 1024:
+                            raise ValueError("Web page exceeds extraction limit")
+                    return data.decode(response.encoding or "utf-8", errors="replace"), str(
+                        response.url
+                    )
         raise ValueError("Too many source redirects")
 
     def pdf_evidence(self, paper: Paper) -> tuple[str, list[str]]:
-        self.limiter.wait()
         data = bytearray()
-        with self.client.stream(
-            "GET",
-            paper.metadata_pdf_url,
-            timeout=self.config.enrichment.timeout_seconds,
-            follow_redirects=True,
-        ) as response:
-            response.raise_for_status()
-            for chunk in response.iter_bytes():
-                data.extend(chunk)
-                if len(data) > self.config.enrichment.max_pdf_mb * 1024 * 1024:
-                    raise ValueError("PDF exceeds metadata extraction limit")
+        for attempt in range(2):
+            self.limiter.wait()
+            data.clear()
+            with self.client.stream(
+                "GET",
+                paper.metadata_pdf_url,
+                timeout=self.config.enrichment.timeout_seconds,
+                follow_redirects=True,
+            ) as response:
+                if response.status_code in RETRYABLE and attempt == 0:
+                    delay = retry_delay(
+                        response.headers.get("retry-after"),
+                        attempt,
+                        status_code=response.status_code,
+                    )
+                    if response.status_code == 429:
+                        self.limiter.backoff(delay)
+                    http.time.sleep(delay)
+                    continue
+                response.raise_for_status()
+                for chunk in response.iter_bytes():
+                    data.extend(chunk)
+                    if len(data) > self.config.enrichment.max_pdf_mb * 1024 * 1024:
+                        raise ValueError("PDF exceeds metadata extraction limit")
+                break
         if not data.startswith(b"%PDF"):
             raise ValueError("Expected a PDF")
-        reader = PdfReader(io.BytesIO(data))
+        try:
+            reader = PdfReader(io.BytesIO(data))
+        except (KeyError, IndexError, TypeError, AttributeError, RecursionError) as exc:
+            raise ValueError("Unreadable PDF structure") from exc
         header, contexts, urls = [], [], []
         in_references = False
         has_readable_text = False
-        for index, page in enumerate(reader.pages[: self.config.enrichment.max_pdf_pages], 1):
-            page_text = (page.extract_text() or "")[:20000]
+        try:
+            pages = reader.pages[: self.config.enrichment.max_pdf_pages]
+        except (KeyError, IndexError, TypeError, AttributeError, RecursionError) as exc:
+            raise ValueError("Unreadable PDF page tree") from exc
+        for index, page in enumerate(pages, 1):
+            try:
+                page_text = (page.extract_text() or "")[:20000]
+            except (KeyError, IndexError, TypeError, AttributeError, RecursionError):
+                page_text = ""
             has_readable_text = has_readable_text or bool(page_text.strip())
             trimmed = False
             if in_references:
@@ -355,15 +446,28 @@ class Enricher:
             if index <= 2:
                 header.append(f"PDF page {index}:\n" + page_text)
             links = text_urls(page_text)
-            for reference in page.get("/Annots", []):
-                action = reference.get_object().get("/A")
-                if action and action.get("/URI"):
-                    url = str(action["/URI"])
-                    if candidate_url(url):
-                        # Annotation coordinates need not align with extracted
-                        # text. On a reference page only keep URLs in body text.
-                        if not trimmed or url in page_text:
-                            links.append(url)
+            annots = page.get("/Annots", [])
+            if isinstance(annots, list):
+                for reference in annots:
+                    try:
+                        obj = (
+                            reference.get_object()
+                            if hasattr(reference, "get_object")
+                            else reference
+                        )
+                        action = obj.get("/A") if isinstance(obj, dict) else None
+                        if hasattr(action, "get_object"):
+                            action = action.get_object()
+                        uri = action.get("/URI") if isinstance(action, dict) else None
+                    except (KeyError, IndexError, TypeError, AttributeError):
+                        uri = None
+                    if uri:
+                        url = str(uri)
+                        if candidate_url(url):
+                            # Annotation coordinates need not align with extracted
+                            # text. On a reference page only keep URLs in body text.
+                            if not trimmed or url in page_text:
+                                links.append(url)
             for url in links:
                 if url not in urls:
                     urls.append(url)
@@ -404,6 +508,7 @@ class Enricher:
             system,
             {"title": paper.title, "document": text, "links": urls},
             lambda raw: checked_details(raw, paper, text, urls),
+            document_id=paper.versioned_id,
         )
         details.sources = [source]
         details.project_source = source if details.project_url else None

@@ -121,3 +121,29 @@ def test_primary_category_is_used_for_crosslist_filter(config):
 def test_malformed_xml_gives_clear_service_error():
     with pytest.raises(ServiceError, match="malformed XML"):
         parse_atom("<feed")
+
+
+def test_arxiv_429_retries_up_to_five_attempts_with_backoff(config, monkeypatch):
+    from arxiv_digest.http import RateLimiter, retry_delay
+
+    assert config.arxiv.attempts == 5
+    assert retry_delay(None, 0, status_code=429) >= 5.0
+    assert retry_delay("2", 0, status_code=429) >= 5.0
+    assert retry_delay("25", 0, status_code=429) == pytest.approx(25.0)
+
+    backoffs = []
+    monkeypatch.setattr(RateLimiter, "backoff", lambda _self, d: backoffs.append(d))
+    calls = 0
+
+    def handler(_request):
+        nonlocal calls
+        calls += 1
+        if calls < 5:
+            return httpx.Response(429)
+        return httpx.Response(200, text=atom(["2610.00001v1"]))
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        papers = fetch_papers(config.arxiv, client)
+    assert calls == 5
+    assert len(backoffs) == 4
+    assert [p.id for p in papers] == ["2610.00001"]

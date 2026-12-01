@@ -27,19 +27,20 @@ def institution_line(pick: Pick) -> str:
     if not pick.details or not pick.details.verified_affiliations():
         return "暂未核实"
     # Collapse departments only when verified ranking evidence supplies a parent name.
-    canonical = (
-        {match.institution: match.rule for match in pick.ranking.matches} if pick.ranking else {}
-    )
+    # matches are sorted by (-score, rule, institution); preserve all matched rules in order.
+    matched_rules: dict[str, list[str]] = {}
     if pick.ranking:
+        for match in pick.ranking.matches:
+            rules = matched_rules.setdefault(match.institution, [])
+            if match.rule not in rules:
+                rules.append(match.rule)
         for assessment in pick.ranking.assessments:
             if assessment.canonical_name and assessment.status in {"rule", "assessed"}:
-                canonical.setdefault(assessment.institution, assessment.canonical_name)
-    names = list(
-        dict.fromkeys(
-            canonical.get(item.institution, item.institution)
-            for item in pick.details.verified_affiliations()
-        )
-    )
+                matched_rules.setdefault(assessment.institution, [assessment.canonical_name])
+    raw_names: list[str] = []
+    for item in pick.details.verified_affiliations():
+        raw_names.extend(matched_rules.get(item.institution, [item.institution]))
+    names = list(dict.fromkeys(raw_names))
     text = " · ".join(names[:2])
     return text + (f" 等 {len(names)} 个署名单位" if len(names) > 2 else "")
 

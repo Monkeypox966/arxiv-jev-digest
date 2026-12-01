@@ -111,3 +111,50 @@ def test_example_check_and_offline_demo(tmp_path, monkeypatch):
 def test_example_is_valid():
     cfg = load_config(ROOT / "config.toml")
     assert cfg.arxiv.categories and cfg.interests
+    assert cfg.deepseek.fallback_model == "deepseek-v4-pro"
+
+
+def test_institution_line_preserves_multiple_matched_rules_in_score_order(paper, summary):
+    from arxiv_digest.models import Affiliation, InstitutionMatch, PaperDetails, Ranking
+    from arxiv_digest.report import institution_line
+
+    raw = "Tsinghua University and Beihang University"
+    details = PaperDetails(
+        affiliations=[Affiliation(institution=raw, source="https://arxiv.org/pdf/2610.00001")],
+        sources=["https://arxiv.org/pdf/2610.00001"],
+    )
+    ranking = Ranking(
+        relevance_score=0.9,
+        institution_score=1.0,
+        institution_weight=0.4,
+        score=0.94,
+        status="matched",
+        matches=[
+            InstitutionMatch(
+                institution=raw, rule="Tsinghua University", alias="Tsinghua University", score=1.0
+            ),
+            InstitutionMatch(
+                institution=raw, rule="Beihang University", alias="Beihang University", score=0.8
+            ),
+        ],
+    )
+    pick = Pick(
+        paper,
+        Decision(score=0.9, interests={}, exclusions={}, excluded=False, model="test"),
+        summary,
+        details,
+        ranking,
+    )
+    assert institution_line(pick) == "Tsinghua University · Beihang University"
+
+
+def test_store_cached_handles_naive_now_and_prune_vacuums(tmp_path):
+    with Store(tmp_path) as store:
+        for i in range(110):
+            store.cache("decision", f"k-{i}", {"score": 0.5}, now=datetime(2020, 1, 1, tzinfo=UTC))
+        store.cache("decision", "fresh", {"score": 0.9}, now=datetime(2026, 12, 1, 10, tzinfo=UTC))
+        assert store.cached(
+            "decision", "fresh", max_age_hours=24, now=datetime(2026, 12, 1, 12, 0)
+        ) == {"score": 0.9}
+        store.prune(30, now=datetime(2026, 12, 1, 12, tzinfo=UTC))
+        assert store.db.execute("SELECT count(*) FROM cache").fetchone()[0] == 1

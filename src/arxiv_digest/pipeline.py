@@ -58,10 +58,24 @@ def bounded_map(fn: Callable, values: Iterable, workers: int):
                 try:
                     completed.append((value, future.result()))
                 except Exception as exc:
-                    error = exc
+                    if error is None or getattr(exc, "fatal", False):
+                        error = exc
             # Persist completed results before scheduling more paid calls.
             yield from completed
             if error:
+                in_flight = {}
+                for future, value in list(pending.items()):
+                    if not future.cancel():
+                        in_flight[future] = value
+                pending.clear()
+                if in_flight:
+                    finished, _ = wait(in_flight)
+                    for future in finished:
+                        value = in_flight[future]
+                        try:
+                            yield (value, future.result())
+                        except Exception:
+                            pass
                 raise error
             for _ in completed:
                 submit_next()

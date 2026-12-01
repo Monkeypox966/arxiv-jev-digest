@@ -1,5 +1,6 @@
 """Source fallback regression cases; no network or model calls."""
 
+import json
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -443,3 +444,71 @@ def test_pdf_scan_honors_configured_page_limit(config, paper, monkeypatch, limit
     )
     assert urls == expected
     assert scanned == list(range(1, limit + 1))
+
+
+def test_checked_details_normalizes_trailing_slash_nfkc_diacritics_and_pdf_hyphens(paper):
+    from arxiv_digest.enrichment import checked_details
+
+    document = "Authors from ETH Zürich and Carnegie Mellon Uni-\nversity (ﬁrst lab)."
+    payload = {
+        "project_url": "https://project.example/demo",
+        "affiliations": [
+            {"institution": "ETH Zurich"},
+            {"institution": "Carnegie Mellon University"},
+            {"institution": "   "},
+        ],
+        "notes": None,
+    }
+    details = checked_details(
+        json.dumps(payload), paper, document, ["https://project.example/demo/"]
+    )
+    assert details.project_url == "https://project.example/demo/"
+    assert [a.institution for a in details.affiliations] == [
+        "ETH Zurich",
+        "Carnegie Mellon University",
+    ]
+    assert details.notes == []
+
+    # Still rejects genuinely invented URLs or institutions.
+    payload["affiliations"] = [{"institution": "Invented Institute"}]
+    with pytest.raises(ValueError, match="verbatim"):
+        checked_details(json.dumps(payload), paper, document, ["https://project.example/demo/"])
+
+
+def test_pdf_evidence_tolerates_malformed_annotations(config, paper, monkeypatch):
+    class BadRef:
+        def get_object(self):
+            return None
+
+    class Page:
+        def extract_text(self):
+            return f"A. Author\nExample University\n{PROJECT}"
+
+        def get(self, key, default=None):
+            return [BadRef(), "not-a-dict"] if key == "/Annots" else default
+
+    monkeypatch.setattr(
+        "arxiv_digest.enrichment.PdfReader", lambda _: SimpleNamespace(pages=[Page()])
+    )
+    with httpx.Client(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, content=b"%PDF-fake"))
+    ) as client:
+        text, urls = Enricher(config, client, None).pdf_evidence(paper)
+    assert "Example University" in text
+    assert urls == [PROJECT]
+
+
+def test_fetch_html_and_pdf_retry_transient_429(config, paper, monkeypatch):
+    monkeypatch.setattr("arxiv_digest.enrichment.ensure_public_host", lambda _: None)
+    html_calls = 0
+
+    def html_handler(_request):
+        nonlocal html_calls
+        html_calls += 1
+        if html_calls == 1:
+            return httpx.Response(429)
+        return httpx.Response(200, text="<main>ok</main>", headers={"Content-Type": "text/html"})
+
+    with httpx.Client(transport=httpx.MockTransport(html_handler)) as client:
+        body, _ = Enricher(config, client, None).fetch_html(PROJECT)
+    assert html_calls == 2 and "ok" in body

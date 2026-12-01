@@ -217,3 +217,35 @@ def test_authentication_failure_does_not_create_uncertain_attempt(config, summar
         assert store.eligible(
             recipient_key("reader@example.com"), profile_key(config), "2610.00001"
         )
+
+
+def test_bounded_map_harvests_in_flight_successes_before_raising():
+    import threading
+
+    from arxiv_digest.pipeline import bounded_map
+
+    both_started = threading.Barrier(2, timeout=5)
+    allow_success = threading.Event()
+
+    def worker(item):
+        if item in (1, 2):
+            both_started.wait()
+        if item == 1:
+            raise ServiceError("item 1 failed")
+        if item == 2:
+            allow_success.wait(timeout=5)
+            return "ok-2"
+        return f"ok-{item}"
+
+    # Release item 2 shortly after item 1 fails so item 2 finishes while in-flight.
+    timer = threading.Timer(0.05, allow_success.set)
+    timer.start()
+    results = []
+    try:
+        with pytest.raises(ServiceError, match="item 1 failed"):
+            for pair in bounded_map(worker, [1, 2, 3, 4], workers=2):
+                results.append(pair)
+    finally:
+        timer.cancel()
+        allow_success.set()
+    assert results == [(2, "ok-2")]

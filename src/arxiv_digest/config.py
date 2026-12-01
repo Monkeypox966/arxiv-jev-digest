@@ -30,6 +30,7 @@ class ArxivSettings(Settings):
     page_size: int = Field(default=200, ge=1, le=2000)
     max_candidates: int = Field(default=10000, ge=1, le=30000)
     request_interval_seconds: float = Field(default=3.1, ge=3)
+    attempts: int = Field(default=5, ge=1, le=8)
     include_cross_lists: bool = True
     catch_up: bool = False
     catch_up_max_days: int = Field(default=14, ge=1, le=31)
@@ -99,8 +100,10 @@ class JevSettings(APISettings):
 class DeepSeekSettings(APISettings):
     base_url: str = "https://api.deepseek.com"
     model: str = Field(default="deepseek-flash", min_length=1)
+    fallback_model: str | None = Field(default=None, min_length=1)
     language: str = Field(default="简体中文", min_length=1, max_length=100)
     max_tokens: int = Field(default=1800, ge=500, le=16000)
+    temperature: float | None = Field(default=None, ge=0, le=2)
     disable_thinking: bool = True
     _https = field_validator("base_url")(https_url)
 

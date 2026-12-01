@@ -255,6 +255,7 @@ def fetch_new(
                 f"https://arxiv.org/list/{category}/new",
                 service="arXiv new",
                 limiter=limiter,
+                attempts=settings.attempts,
                 params={"skip": offset, "show": 2000},
             )
             day, groups, count = parse_new_page(response.text)
@@ -389,6 +390,7 @@ def fetch_recent_announcements(
             f"https://arxiv.org/list/{category}/recent",
             service="arXiv recent catch-up",
             limiter=limiter,
+            attempts=settings.attempts,
             params={"skip": offset, "show": 2000},
         )
         groups, total = parse_recent_page(response.text)
@@ -471,6 +473,7 @@ def fetch_by_ids(
             "https://export.arxiv.org/api/query",
             service="arXiv API",
             limiter=limiter,
+            attempts=settings.attempts,
             params={"id_list": ",".join(batch), "max_results": len(batch)},
         )
         page, total, count = parse_atom(response.text)
@@ -504,6 +507,7 @@ def fetch_latest(
             f"https://arxiv.org/list/{category}/recent",
             service="arXiv latest",
             limiter=limiter,
+            attempts=settings.attempts,
             params={"skip": 0, "show": 2000},
         )
         date, ids = parse_latest_listing(response.text)
@@ -536,7 +540,9 @@ def fetch_papers(
         return fetch_latest(settings, client, limiter, since=since)
     if settings.source == "rss":
         url = "https://rss.arxiv.org/rss/" + "+".join(settings.categories)
-        text = request(client, "GET", url, service="arXiv RSS", limiter=limiter).text
+        text = request(
+            client, "GET", url, service="arXiv RSS", limiter=limiter, attempts=settings.attempts
+        ).text
         papers = parse_rss(text, include_cross_lists=settings.include_cross_lists)
         if len(papers) > settings.max_candidates:
             raise ServiceError("arXiv: candidate limit exceeded; raise max_candidates")
@@ -578,6 +584,7 @@ def fetch_papers(
             "https://export.arxiv.org/api/query",
             service="arXiv API",
             limiter=limiter,
+            attempts=settings.attempts,
             params={
                 "search_query": query,
                 "start": offset,

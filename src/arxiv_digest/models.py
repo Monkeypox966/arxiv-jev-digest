@@ -83,7 +83,43 @@ class Summary(BaseModel):
     @field_validator("*", mode="before")
     @classmethod
     def strip_text(cls, value):
+        if isinstance(value, str) and any(ord(c) < 32 and c not in "\n\r\t" for c in value):
+            raise ValueError("Invalid control character in translation")
         return value.strip() if isinstance(value, str) else value
+
+
+COMPACT_AUXILIARY_NOTE = "精简摘要模式未生成该辅助字段。"
+
+
+class CompactSummary(BaseModel):
+    """Two-field summary contract used when compact_summaries=true."""
+
+    model_config = ConfigDict(extra="ignore")
+    title_zh: str = Field(min_length=1, max_length=500)
+    tldr: str = Field(min_length=1)
+    problem: str | None = Field(default=None, max_length=1800)
+    method: str | None = Field(default=None, max_length=1800)
+    results: str | None = Field(default=None, max_length=1800)
+    limitations: str | None = Field(default=None, max_length=1800)
+
+    @field_validator("*", mode="before")
+    @classmethod
+    def strip_text(cls, value):
+        if isinstance(value, str):
+            if any(ord(c) < 32 and c not in "\n\r\t" for c in value):
+                raise ValueError("Invalid control character in translation")
+            return value.strip()
+        return value
+
+    def to_summary(self) -> Summary:
+        return Summary(
+            title_zh=self.title_zh,
+            tldr=self.tldr,
+            problem=self.problem or COMPACT_AUXILIARY_NOTE,
+            method=self.method or COMPACT_AUXILIARY_NOTE,
+            results=self.results or COMPACT_AUXILIARY_NOTE,
+            limitations=self.limitations or COMPACT_AUXILIARY_NOTE,
+        )
 
 
 class Affiliation(BaseModel):
@@ -206,6 +242,18 @@ class InstitutionAssessment(BaseModel):
     assessed_on: str = ""
     deferred: bool = False
 
+    @field_validator("canonical_name", "reason", "assessed_on", mode="before")
+    @classmethod
+    def coerce_null_text(cls, value):
+        if value is None:
+            return ""
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("sources", "identity_sources", "identity_evidence", "evidence", mode="before")
+    @classmethod
+    def coerce_null_list(cls, value):
+        return [] if value is None else value
+
 
 class InstitutionIdentity(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
@@ -214,6 +262,18 @@ class InstitutionIdentity(BaseModel):
     confidence: float = Field(ge=0, le=1)
     ambiguous: bool = False
     evidence: list[InstitutionEvidence] = Field(default_factory=list, max_length=4)
+
+    @field_validator("canonical_name", "website", mode="before")
+    @classmethod
+    def coerce_null_text(cls, value):
+        if value is None:
+            return ""
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("evidence", mode="before")
+    @classmethod
+    def coerce_null_evidence(cls, value):
+        return [] if value is None else value
 
     @field_validator("website")
     @classmethod

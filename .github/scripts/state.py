@@ -12,6 +12,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import tomllib
 from datetime import datetime
 from pathlib import Path
@@ -21,6 +22,8 @@ from zoneinfo import ZoneInfo
 from arxiv_digest.config import email_address
 from arxiv_digest.store import Store, recipient_key
 
+RETRY_DELAYS = (1.0, 2.0)
+
 
 def git(*args, cwd: Path, env: dict, accepted=(0,)):
     result = subprocess.run(
@@ -29,6 +32,17 @@ def git(*args, cwd: Path, env: dict, accepted=(0,)):
     if result.returncode not in accepted:
         raise RuntimeError(f"State git operation {args[0]} failed (exit {result.returncode})")
     return result
+
+
+def git_retry(*args, cwd: Path, env: dict, accepted=(0,), delays=RETRY_DELAYS):
+    for attempt in range(len(delays) + 1):
+        try:
+            return git(*args, cwd=cwd, env=env, accepted=accepted)
+        except RuntimeError:
+            if attempt >= len(delays):
+                raise
+            time.sleep(delays[attempt])
+    raise AssertionError("unreachable")
 
 
 def main(argv=None):
@@ -62,7 +76,7 @@ def main(argv=None):
     if args.mode == "load":
         git("init", "--initial-branch=" + branch, cwd=directory, env=env)
         git("remote", "add", "origin", f"{server}/{repo}.git", cwd=directory, env=env)
-        remote = git(
+        remote = git_retry(
             "ls-remote",
             "--exit-code",
             "origin",
@@ -72,7 +86,7 @@ def main(argv=None):
             accepted=(0, 2),
         )
         if remote.returncode == 0:
-            git("fetch", "--depth=1", "origin", branch, cwd=directory, env=env)
+            git_retry("fetch", "--depth=1", "origin", branch, cwd=directory, env=env)
             git("checkout", "-B", branch, "FETCH_HEAD", cwd=directory, env=env)
             print("Restored persisted state.")
         else:
@@ -116,7 +130,7 @@ def main(argv=None):
             print("State unchanged.")
             return
         git("commit", "-m", "Update digest state", cwd=directory, env=env)
-        git("push", "origin", f"HEAD:refs/heads/{branch}", cwd=directory, env=env)
+        git_retry("push", "origin", f"HEAD:refs/heads/{branch}", cwd=directory, env=env)
         print("Persisted state successfully.")
 
 

@@ -110,7 +110,13 @@ def main(argv=None) -> int:
             print(f"Categories: {', '.join(config.arxiv.categories)}")
             print(f"Discovery source: {config.arxiv.source}")
             print(f"Decision model: {config.jev.backend} / {config.jev.model} (System One)")
-            print(f"Summary model: {config.deepseek.model}; up to {config.selection.top_k} papers")
+            summary_model = config.deepseek.model
+            if (
+                config.deepseek.fallback_model
+                and config.deepseek.fallback_model != config.deepseek.model
+            ):
+                summary_model += f" (fallback: {config.deepseek.fallback_model})"
+            print(f"Summary model: {summary_model}; up to {config.selection.top_k} papers")
             if config.ranking.enabled:
                 print(
                     f"Ranking: {1 - config.ranking.institution_weight:.0%} relevance + "
