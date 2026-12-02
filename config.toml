@@ -109,7 +109,7 @@ text = "The primary topic is aerial flight or UAVs, wheeled or autonomous drivin
 [[exclusions]]
 id = "musculoskeletal_biomechanics"
 label = "纯生物肌骨仿真"
-text = "The primary topic is biological musculoskeletal, neuromechanical, or muscle-tendon human body biomechanics simulation (such as muscle-driven human models in MyoSuite) with no robotic humanoid actuator control, no robotic humanoid platform, and no transfer to physical humanoid robots."
+text = "The primary topic is biological muscle-driven, muscle-tendon, or neuromechanical musculoskeletal body simulation (including MyoSuite models or muscle-actuated musculoskeletal humanoids) rather than motor- or torque-actuated robotic humanoids."
 
 [deepseek]
 base_url = "https://api.deepseek.com"

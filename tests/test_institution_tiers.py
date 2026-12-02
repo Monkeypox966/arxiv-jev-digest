@@ -66,6 +66,8 @@ from arxiv_digest.ranking import manual_matches
         ("1X Technologies", 1),
         ("UBTECH", 1),
         ("AI2 Robotics", 0.8),
+        ("AI^2 Robotics", 0.8),
+        ("University of Wisconsin--Madison", 0.8),
         ("Ai2", 1),
         ("IIT Delhi", 0.6),
         ("Indian Institute of Technology Delhi", 0.6),

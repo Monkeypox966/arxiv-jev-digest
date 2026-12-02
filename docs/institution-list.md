@@ -93,7 +93,7 @@
 | A*STAR | A*STAR、Agency for Science, Technology and Research、Agency for Science Technology and Research、新加坡科技研究局、Institute for Infocomm Research、I2R, A*STAR | 人形方向重评（60→80） |
 | Aalto University | Aalto University、阿尔托大学、Aalto University（阿尔托大学） | 人形方向重评（60→80） |
 | Agile Robots | Agile Robots | 原有规则 |
-| AI² Robotics | AI² Robotics、智平方、智平方（AI² Robotics） | 原有规则 |
+| AI² Robotics | AI² Robotics、AI^2 Robotics、AI2 Robotics、智平方、智平方（AI² Robotics） | 原有规则（补全别名） |
 | Alibaba | Alibaba、Alibaba DAMO Academy、DAMO Academy、Alibaba Cloud、Alibaba Group、达摩院、阿里巴巴 | 人形方向新增 |
 | Amazon（整名匹配） | Amazon、Amazon.com、Amazon Inc. | 人形方向新增 |
 | Ant Group / Robbyant | Ant Group / Robbyant、Robbyant、Ant Group、Ant Group Company、蚂蚁灵波、蚂蚁集团 | 人形方向新增 |
