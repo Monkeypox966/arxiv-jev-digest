@@ -16,11 +16,20 @@ USER_AGENT = "arxiv-jev-digest/0.2 (+https://arxiv.org/help/api)"
 class ServiceError(RuntimeError):
     """Safe error without request headers, response bodies, or private email addresses."""
 
-    def __init__(self, message: str, *, retryable=False, delay: float | None = None, fatal=False):
+    def __init__(
+        self,
+        message: str,
+        *,
+        retryable=False,
+        delay: float | None = None,
+        fatal=False,
+        status_code: int | None = None,
+    ):
         super().__init__(message)
         self.retryable = retryable
         self.delay = delay
         self.fatal = fatal
+        self.status_code = status_code
 
 
 class RateLimiter:
@@ -105,6 +114,7 @@ def request(
                 retryable=response.status_code in RETRYABLE,
                 delay=delay,
                 fatal=service in {"Jev", "DeepSeek"} and response.status_code in {401, 402, 403},
+                status_code=response.status_code,
             )
         time.sleep(delay)
     raise AssertionError("unreachable")

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import re
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
@@ -14,15 +15,37 @@ from bs4 import BeautifulSoup
 from defusedxml import ElementTree as ET
 
 from .config import ArxivSettings
-from .http import RateLimiter, ServiceError, request
+from .http import RETRYABLE, RateLimiter, ServiceError, request
 from .models import Paper
 
+LOG = logging.getLogger(__name__)
 NS = {
     "a": "http://www.w3.org/2005/Atom",
     "o": "http://a9.com/-/spec/opensearch/1.1/",
     "x": "http://arxiv.org/schemas/atom",
     "dc": "http://purl.org/dc/elements/1.1/",
+    "oai": "http://www.openarchives.org/OAI/2.0/",
+    "raw": "http://arxiv.org/OAI/arXivRaw/",
+    "arx": "http://arxiv.org/OAI/arXiv/",
 }
+ARXIV_API_FALLBACK_STATUSES = RETRYABLE | {403}
+OAI_PHYSICS_ARCHIVES = {
+    "astro-ph",
+    "cond-mat",
+    "gr-qc",
+    "hep-ex",
+    "hep-lat",
+    "hep-ph",
+    "hep-th",
+    "math-ph",
+    "nlin",
+    "nucl-ex",
+    "nucl-th",
+    "physics",
+    "quant-ph",
+}
+MAX_OAI_PAGES = 20
+MAX_OAI_GET_RECORDS = 30
 
 
 class AnnouncementGapError(ServiceError):
@@ -237,6 +260,434 @@ def parse_new_page(text: str) -> tuple[str, list[tuple[str, list[str], int]], in
     return announced, groups, total
 
 
+def parse_new_page_entries(text: str) -> dict[str, dict]:
+    """Extract per-paper metadata from /list/<cat>/new HTML for official API fallback."""
+    soup = BeautifulSoup(text, "html.parser")
+    entries: dict[str, dict] = {}
+    for dt in soup.find_all("dt"):
+        anchor = dt.select_one('a[title="Abstract"]')
+        if anchor is None or not anchor.get("href"):
+            continue
+        paper_id = normalize_id(urljoin("https://arxiv.org", anchor["href"]))
+        dd = dt.find_next_sibling("dd")
+        if dd is None:
+            continue
+        html_anchor = dt.select_one('a[title="View HTML"]')
+        html_version = (
+            version_suffix(html_anchor["href"]) if html_anchor and html_anchor.get("href") else ""
+        )
+        authors = [
+            clean(a.get_text(" ")) for a in dd.select(".list-authors a") if clean(a.get_text(" "))
+        ]
+        title = ""
+        title_el = dd.select_one(".list-title")
+        if title_el is not None:
+            for span in title_el.select("span.descriptor"):
+                span.decompose()
+            title = clean(title_el.get_text(" "))
+        categories: list[str] = []
+        subjects_el = dd.select_one(".list-subjects")
+        if subjects_el is not None:
+            for span in subjects_el.select("span.descriptor"):
+                span.decompose()
+            categories = list(
+                dict.fromkeys(
+                    re.findall(r"\(([A-Za-z-]+(?:\.[A-Za-z-]+)?)\)", subjects_el.get_text(" "))
+                )
+            )
+        abstract = ""
+        abstract_el = dd.select_one("p.mathjax")
+        if abstract_el is not None:
+            for link in abstract_el.select("a[href]"):
+                if re.fullmatch(r"this\s+(?:https?|ftp)\s+url", clean(link.get_text(" ")), re.I):
+                    link.replace_with(link["href"])
+            abstract = clean(abstract_el.get_text(" "))
+        entries[paper_id] = {
+            "title": title,
+            "abstract": abstract,
+            "authors": authors,
+            "categories": categories,
+            "version": html_version,
+        }
+    return entries
+
+
+def is_arxiv_api_outage(exc: ServiceError) -> bool:
+    """True only for upstream HTTP/network unavailability, never for malformed/incomplete feeds."""
+    return exc.retryable or exc.status_code in ARXIV_API_FALLBACK_STATUSES
+
+
+def oai_set_spec(category: str) -> str:
+    """Map an arXiv category or archive (e.g. cs.RO, quant-ph) to its OAI-PMH setSpec."""
+    if "." in category:
+        archive, sub = category.split(".", 1)
+        group = "physics" if archive in OAI_PHYSICS_ARCHIVES else archive
+        return f"{group}:{archive}:{sub}"
+    if category in OAI_PHYSICS_ARCHIVES and category != "physics":
+        return f"physics:{category}"
+    return category
+
+
+def _parse_oai_timestamp(value: str) -> str:
+    try:
+        dt = parsedate_to_datetime(value.strip())
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=UTC)
+        return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except (TypeError, ValueError, OverflowError):
+        raise ServiceError("arXiv OAI-PMH: invalid version timestamp") from None
+
+
+def _parse_oai_raw_authors(raw: str) -> list[str]:
+    text = re.sub(r"\([^)]*\)", "", raw or "")
+    text = re.sub(r"\s+and\s+", ", ", text, flags=re.I)
+    return [clean(part) for part in text.split(",") if clean(part)]
+
+
+def parse_oai_raw(
+    text: str, *, html_authors: dict[str, list[str]] | None = None
+) -> tuple[list[Paper], str]:
+    """Parse OAI-PMH arXivRaw ListRecords or GetRecord XML with full URLs and exact timestamps."""
+    root = xml_root(text)
+    if root.tag != "{" + NS["oai"] + "}OAI-PMH":
+        raise ServiceError("arXiv OAI-PMH: expected an OAI-PMH response")
+    error = root.find("oai:error", NS)
+    if error is not None:
+        code = error.attrib.get("code", "unknown")
+        if code == "noRecordsMatch":
+            return [], ""
+        raise ServiceError(f"arXiv OAI-PMH: error {code}")
+    papers: list[Paper] = []
+    for record in root.findall(".//oai:record", NS):
+        header = record.find("oai:header", NS)
+        if header is not None and header.attrib.get("status") == "deleted":
+            continue
+        raw = record.find(".//raw:arXivRaw", NS)
+        if raw is None:
+            continue
+        paper_id = normalize_id(raw.findtext("raw:id", default="", namespaces=NS))
+        versions = raw.findall("raw:version", NS)
+        if not versions:
+            raise ServiceError("arXiv OAI-PMH: record missing version history")
+        published = _parse_oai_timestamp(
+            versions[0].findtext("raw:date", default="", namespaces=NS)
+        )
+        updated = _parse_oai_timestamp(versions[-1].findtext("raw:date", default="", namespaces=NS))
+        version = version_suffix(versions[-1].attrib.get("version", ""))
+        title = clean(raw.findtext("raw:title", default="", namespaces=NS))
+        abstract = clean(raw.findtext("raw:abstract", default="", namespaces=NS))
+        categories = list(
+            dict.fromkeys(clean(raw.findtext("raw:categories", default="", namespaces=NS)).split())
+        )
+        authors = (
+            list(html_authors[paper_id])
+            if html_authors and html_authors.get(paper_id)
+            else _parse_oai_raw_authors(raw.findtext("raw:authors", default="", namespaces=NS))
+        )
+        if not title or not abstract or not published or not categories or not authors:
+            raise ServiceError("arXiv OAI-PMH: record missing required metadata")
+        papers.append(
+            Paper(
+                id=paper_id,
+                title=title,
+                abstract=abstract,
+                authors=authors,
+                categories=categories,
+                published=published,
+                version=version,
+                updated=updated,
+            )
+        )
+    token = clean(root.findtext(".//oai:resumptionToken", default="", namespaces=NS))
+    return papers, token
+
+
+def parse_oai_structured_authors(text: str) -> dict[str, list[str]]:
+    """Parse structured author names from an OAI-PMH metadataPrefix=arXiv response."""
+    root = xml_root(text)
+    result: dict[str, list[str]] = {}
+    for item in root.findall(".//arx:arXiv", NS):
+        raw_id = item.findtext("arx:id", default="", namespaces=NS)
+        if not raw_id:
+            continue
+        pid = normalize_id(raw_id)
+        names = []
+        for author in item.findall("arx:authors/arx:author", NS):
+            parts = [
+                clean(author.findtext(tag, default="", namespaces=NS))
+                for tag in ("arx:forenames", "arx:keyname", "arx:suffix")
+            ]
+            full = " ".join(part for part in parts if part)
+            if full:
+                names.append(full)
+        if names:
+            result[pid] = names
+    return result
+
+
+def parse_rss_versions(text: str) -> dict[str, str]:
+    """Extract explicit paper versions (vN) from arXiv RSS guid/description fields."""
+    root = xml_root(text)
+    if root.tag != "rss" or root.find("channel") is None:
+        raise ServiceError("arXiv RSS: expected an RSS feed")
+    versions: dict[str, str] = {}
+    for entry in root.findall("channel/item"):
+        guid = (entry.findtext("guid") or "").strip()
+        match = re.search(r":([^:]+?)(v\d+)$", guid)
+        if match:
+            versions[normalize_id(match[1])] = match[2]
+            continue
+        desc = plain_html(entry.findtext("description", default=""))
+        desc_match = re.search(r"arXiv:([^\s]+?)(v\d+)\b", desc)
+        if desc_match:
+            versions[normalize_id(desc_match[1])] = desc_match[2]
+    return versions
+
+
+def _fetch_oai_list_records(
+    settings: ArxivSettings,
+    client: httpx.Client,
+    limiter: RateLimiter,
+    *,
+    category: str,
+    since_date: str,
+    until_date: str | None = None,
+    html_authors: dict[str, list[str]] | None = None,
+) -> dict[str, Paper]:
+    records: dict[str, Paper] = {}
+    params: dict[str, str] = {
+        "verb": "ListRecords",
+        "metadataPrefix": "arXivRaw",
+        "set": oai_set_spec(category),
+        "from": since_date,
+    }
+    if until_date:
+        params["until"] = until_date
+    for _ in range(MAX_OAI_PAGES):
+        response = request(
+            client,
+            "GET",
+            "https://oaipmh.arxiv.org/oai",
+            service="arXiv OAI-PMH",
+            limiter=limiter,
+            attempts=settings.attempts,
+            params=params,
+        )
+        page, token = parse_oai_raw(response.text, html_authors=html_authors)
+        for paper in page:
+            records[paper.id] = paper
+        if not token:
+            return records
+        params = {"verb": "ListRecords", "resumptionToken": token}
+    raise ServiceError("arXiv OAI-PMH: ListRecords exceeded pagination safety limit")
+
+
+def _fetch_oai_get_record(
+    settings: ArxivSettings,
+    client: httpx.Client,
+    limiter: RateLimiter,
+    *,
+    paper_id: str,
+    html_authors: dict[str, list[str]] | None = None,
+) -> Paper:
+    response = request(
+        client,
+        "GET",
+        "https://oaipmh.arxiv.org/oai",
+        service="arXiv OAI-PMH",
+        limiter=limiter,
+        attempts=settings.attempts,
+        params={
+            "verb": "GetRecord",
+            "identifier": f"oai:arXiv.org:{paper_id}",
+            "metadataPrefix": "arXivRaw",
+        },
+    )
+    records, _ = parse_oai_raw(response.text, html_authors=html_authors)
+    if len(records) != 1 or records[0].id != paper_id:
+        raise ServiceError("arXiv OAI-PMH: missing or unexpected GetRecord metadata")
+    paper = records[0]
+    if not (html_authors and html_authors.get(paper_id)):
+        try:
+            structured = request(
+                client,
+                "GET",
+                "https://oaipmh.arxiv.org/oai",
+                service="arXiv OAI-PMH",
+                limiter=limiter,
+                attempts=2,
+                params={
+                    "verb": "GetRecord",
+                    "identifier": f"oai:arXiv.org:{paper_id}",
+                    "metadataPrefix": "arXiv",
+                },
+            )
+            authors = parse_oai_structured_authors(structured.text).get(paper_id)
+            if authors:
+                paper = replace(paper, authors=authors)
+        except ServiceError:
+            pass
+    return paper
+
+
+def _fetch_html_rss_fallback(
+    settings: ArxivSettings,
+    client: httpx.Client,
+    ids: list[str],
+    requested: dict[str, str],
+    limiter: RateLimiter,
+    oai_context: dict,
+) -> list[Paper]:
+    """Secondary fallback when both Atom API and OAI-PMH are unavailable."""
+    html_entries: dict[str, dict] = oai_context.get("html_entries") or {}
+    announced = oai_context.get("announced", "")
+    categories = oai_context.get("categories") or settings.categories
+    rss_versions: dict[str, str] = {}
+    try:
+        rss_url = "https://rss.arxiv.org/rss/" + "+".join(categories)
+        rss_text = request(
+            client, "GET", rss_url, service="arXiv RSS", limiter=limiter, attempts=settings.attempts
+        ).text
+        rss_versions = parse_rss_versions(rss_text)
+    except ServiceError:
+        rss_versions = {}
+    papers: list[Paper] = []
+    for raw_id in ids:
+        pid = normalize_id(raw_id)
+        entry = html_entries.get(pid)
+        if not entry:
+            raise ServiceError("arXiv /new fallback: missing HTML metadata entry")
+        version = rss_versions.get(pid) or entry.get("version", "")
+        if requested[pid] and version != requested[pid]:
+            raise ServiceError("arXiv /new fallback: requested paper version mismatch")
+        if (
+            not entry.get("title")
+            or not entry.get("abstract")
+            or not entry.get("authors")
+            or not entry.get("categories")
+            or not announced
+        ):
+            raise ServiceError("arXiv /new fallback: incomplete HTML metadata entry")
+        papers.append(
+            Paper(
+                id=pid,
+                title=entry["title"],
+                abstract=entry["abstract"],
+                authors=entry["authors"],
+                categories=entry["categories"],
+                published=announced,
+                version=version,
+                updated=announced,
+            )
+        )
+    return papers
+
+
+def _fetch_fallback_by_ids(
+    settings: ArxivSettings,
+    client: httpx.Client,
+    ids: list[str],
+    requested: dict[str, str],
+    limiter: RateLimiter,
+    *,
+    oai_context: dict | None,
+    original_error: ServiceError,
+) -> list[Paper]:
+    wanted_order = [normalize_id(id) for id in ids]
+    wanted_set = set(wanted_order)
+    html_entries: dict[str, dict] = (oai_context or {}).get("html_entries") or {}
+    html_authors = {
+        pid: entry["authors"] for pid, entry in html_entries.items() if entry.get("authors")
+    }
+    try:
+        collected: dict[str, Paper] = {}
+        if oai_context and oai_context.get("announced"):
+            announced = oai_context["announced"]
+            categories = oai_context.get("categories") or settings.categories
+            for category in categories:
+                collected.update(
+                    _fetch_oai_list_records(
+                        settings,
+                        client,
+                        limiter,
+                        category=category,
+                        since_date=announced,
+                        html_authors=html_authors,
+                    )
+                )
+            missing = [pid for pid in wanted_order if pid not in collected]
+            if len(missing) > 10:
+                prev_day = (date.fromisoformat(announced) - timedelta(days=1)).isoformat()
+                for category in categories:
+                    for pid, paper in _fetch_oai_list_records(
+                        settings,
+                        client,
+                        limiter,
+                        category=category,
+                        since_date=prev_day,
+                        until_date=announced,
+                        html_authors=html_authors,
+                    ).items():
+                        collected.setdefault(pid, paper)
+                missing = [pid for pid in wanted_order if pid not in collected]
+            if len(missing) > MAX_OAI_GET_RECORDS:
+                raise ServiceError(
+                    f"arXiv OAI-PMH: {len(missing)} papers absent from batch listing"
+                )
+            for pid in missing:
+                collected[pid] = _fetch_oai_get_record(
+                    settings, client, limiter, paper_id=pid, html_authors=html_authors
+                )
+        elif len(wanted_order) <= MAX_OAI_GET_RECORDS:
+            for pid in wanted_order:
+                collected[pid] = _fetch_oai_get_record(
+                    settings, client, limiter, paper_id=pid, html_authors=html_authors
+                )
+        else:
+            since = (datetime.now(UTC).date() - timedelta(days=settings.lookback_days)).isoformat()
+            for category in settings.categories:
+                collected.update(
+                    _fetch_oai_list_records(
+                        settings,
+                        client,
+                        limiter,
+                        category=category,
+                        since_date=since,
+                        html_authors=html_authors,
+                    )
+                )
+            missing = [pid for pid in wanted_order if pid not in collected]
+            if len(missing) > MAX_OAI_GET_RECORDS:
+                raise ServiceError(
+                    f"arXiv OAI-PMH: {len(missing)} papers absent from recent listing"
+                )
+            for pid in missing:
+                collected[pid] = _fetch_oai_get_record(
+                    settings, client, limiter, paper_id=pid, html_authors=html_authors
+                )
+        if not wanted_set.issubset(collected):
+            raise ServiceError("arXiv OAI-PMH: missing papers in fallback metadata")
+        papers = [collected[pid] for pid in wanted_order]
+    except ServiceError as oai_exc:
+        if oai_context and html_entries and wanted_set.issubset(html_entries):
+            LOG.warning(
+                "arXiv OAI-PMH fallback unavailable (%s); trying /new HTML + RSS fallback", oai_exc
+            )
+            try:
+                papers = _fetch_html_rss_fallback(
+                    settings, client, ids, requested, limiter, oai_context
+                )
+                LOG.info("Resolved %d papers via /new HTML + RSS fallback", len(papers))
+                return papers
+            except ServiceError:
+                pass
+        raise original_error from None
+    if any(requested[p.id] and p.version != requested[p.id] for p in papers):
+        raise ServiceError("arXiv OAI-PMH: requested paper version does not match metadata")
+    LOG.info("Resolved %d papers via official arXiv OAI-PMH fallback", len(papers))
+    return papers
+
+
 def fetch_new(
     settings: ArxivSettings,
     client: httpx.Client,
@@ -244,7 +695,7 @@ def fetch_new(
     *,
     announcement_not_before: str | None = None,
 ) -> list[Paper]:
-    discovered, announcements = {}, {}
+    discovered, announcements, html_entries = {}, {}, {}
     for category in settings.categories:
         offset, total, announced = 0, None, None
         section_ids, section_totals, seen = {}, {}, set()
@@ -267,6 +718,7 @@ def fetch_new(
             if total is not None and (total != count or announced != day):
                 raise ServiceError("arXiv /new: batch changed during pagination; rerun")
             total, announced = count, day
+            html_entries.update(parse_new_page_entries(response.text))
             page_count = 0
             for kind, ids, expected in groups:
                 if kind in section_totals and section_totals[kind] != expected:
@@ -297,8 +749,13 @@ def fetch_new(
                     discovered[id] = (announced, kind)
     if len(discovered) > settings.max_candidates:
         raise ServiceError("arXiv /new: candidate limit exceeded")
+    oai_context = {
+        "categories": list(settings.categories),
+        "announced": min(announcements.values(), default=""),
+        "html_entries": html_entries,
+    }
     papers = []
-    for paper in fetch_by_ids(settings, client, list(discovered), limiter):
+    for paper in fetch_by_ids(settings, client, list(discovered), limiter, oai_context=oai_context):
         day, kind = discovered[paper.id]
         if not settings.include_cross_lists and not any(
             category_matches(paper.categories[0], category) for category in settings.categories
@@ -455,8 +912,12 @@ def fetch_by_ids(
     client: httpx.Client,
     ids: list[str],
     limiter: RateLimiter | None = None,
+    *,
+    oai_context: dict | None = None,
 ) -> list[Paper]:
     """Fetch complete API metadata, including explicit versions, for known IDs."""
+    if not ids:
+        return []
     if len(ids) > settings.max_candidates:
         raise ServiceError("arXiv: requested IDs exceed max_candidates")
     ids = [normalize_id(id) + version_suffix(id) for id in ids]
@@ -467,15 +928,34 @@ def fetch_by_ids(
     papers = []
     for start in range(0, len(ids), settings.page_size):
         batch = ids[start : start + settings.page_size]
-        response = request(
-            client,
-            "GET",
-            "https://export.arxiv.org/api/query",
-            service="arXiv API",
-            limiter=limiter,
-            attempts=settings.attempts,
-            params={"id_list": ",".join(batch), "max_results": len(batch)},
-        )
+        try:
+            response = request(
+                client,
+                "GET",
+                "https://export.arxiv.org/api/query",
+                service="arXiv API",
+                limiter=limiter,
+                attempts=settings.attempts,
+                params={"id_list": ",".join(batch), "max_results": len(batch)},
+            )
+        except ServiceError as exc:
+            if not is_arxiv_api_outage(exc):
+                raise
+            LOG.warning(
+                "arXiv API unavailable (%s); falling back to official OAI-PMH metadata", exc
+            )
+            papers.extend(
+                _fetch_fallback_by_ids(
+                    settings,
+                    client,
+                    ids[start:],
+                    requested,
+                    limiter,
+                    oai_context=oai_context,
+                    original_error=exc,
+                )
+            )
+            return papers
         page, total, count = parse_atom(response.text)
         if (
             {p.id for p in page} != {normalize_id(id) for id in batch}

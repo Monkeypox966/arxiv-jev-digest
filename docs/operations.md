@@ -4,7 +4,7 @@
 
 在 Actions 查看 Daily arXiv Digest 的运行结果和自动生成的运行摘要。每次处理记录 `health.json`、`usage.json`，失败时也写出。只有成功生成且含匹配论文的日报才进入发送流程。失败通知、空日报及联调测试邮件均已关闭；预览、inspect 也不发邮件。`notifications.email_on_failure` 仅兼容旧配置加载，即使为 true 也不会发异常通知。失败原因通过 Actions 日志和健康报告查看。
 
-- HTTP 401 / 403：检查相应 Secret、模型权限和服务地址。
+- HTTP 401 / 403：DeepSeek / Jev 返回 401/403 时请检查相应 Secret、模型权限与服务地址；若 `export.arxiv.org/api/query` 返回 403/429/5xx 等上游故障，系统会自动回退至官方 OAI-PMH（`oaipmh.arxiv.org/oai`，保留完整原始摘要、URL、精确版本与提交时间）以及 `/new` HTML + RSS 二级兜底，不降低字段质量。
 - HTTP 402：检查服务商额度。
 - HTTP 429 / 5xx：arXiv 抓取默认最多重试 5 次并对 HTTP 429 执行指数退避与全局限流器退让；DeepSeek / Jev 亦会有限重试，耗尽后失败，稍后重跑。
 - 候选超过上限：减少分类或窗口，或提高 `max_candidates`。不会静默截断。
