@@ -9,9 +9,24 @@ from functools import lru_cache
 from .config import RankingSettings
 from .models import InstitutionAssessment, InstitutionMatch, Paper, PaperDetails, Ranking
 
+_BROKEN_UMLAUT = re.compile(r"(?<=[A-Za-z])\s*[¨\u00a8]\s*([aouäöü])", re.I)
+_PUNCT_FOLD = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "–": "-", "—": "-", "−": "-"})
+
 
 def normalize(value: str) -> str:
-    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+    text = _BROKEN_UMLAUT.sub(r"\1", value)
+    text = unicodedata.normalize("NFKC", text).translate(_PUNCT_FOLD)
+    out: list[str] = []
+    last_latin = False
+    for ch in unicodedata.normalize("NFKD", text):
+        if unicodedata.category(ch) == "Mn":
+            if not last_latin:
+                out.append(ch)
+            continue
+        out.append(ch)
+        last_latin = ch.isascii() and ch.isalpha()
+    folded = unicodedata.normalize("NFC", "".join(out))
+    return " ".join(folded.casefold().split())
 
 
 @lru_cache(maxsize=4096)
@@ -31,10 +46,18 @@ def matches_alias(institution: str, alias: str) -> bool:
 def company_identity(text: str) -> str:
     """Accept legal suffixes/known locations, never arbitrary research-unit suffixes."""
     parts = [part.strip() for part in text.split(",")]
-    legal = r"(?:incorporated|inc|limited|ltd|llc|corporation|corp|co)\.?"
+    legal = r"(?:incorporated|inc|limited|ltd|llc|corporation|corp|co|gmbh|ag|s\.a|pte|plc)\.?"
     locations = {
         "san francisco",
         "mountain view",
+        "menlo park",
+        "palo alto",
+        "cupertino",
+        "seattle",
+        "boston",
+        "pittsburgh",
+        "new york",
+        "austin",
         "london",
         "usa",
         "u.s.a.",
@@ -45,12 +68,53 @@ def company_identity(text: str) -> str:
         "united kingdom",
         "california",
         "ca",
+        "china",
+        "beijing",
+        "shanghai",
+        "shenzhen",
+        "hangzhou",
+        "suzhou",
+        "wuxi",
+        "hong kong",
+        "singapore",
+        "germany",
+        "munich",
+        "switzerland",
+        "zurich",
+        "france",
+        "paris",
+        "italy",
+        "genoa",
+        "japan",
+        "tokyo",
+        "korea",
+        "south korea",
+        "seoul",
+        "canada",
+        "toronto",
+        "montreal",
         "美国",
         "英国",
+        "中国",
+        "北京",
+        "上海",
+        "深圳",
+        "杭州",
+        "新加坡",
+        "德国",
+        "瑞士",
+        "日本",
     }
-    while len(parts) > 1 and (parts[-1] in locations or re.fullmatch(legal, parts[-1])):
+    while len(parts) > 1 and (
+        parts[-1] in locations
+        or re.fullmatch(legal, parts[-1])
+        or re.fullmatch(r"(?:co\.?\s*,?\s*ltd\.?|pte\.?\s*ltd\.?)", parts[-1])
+    ):
         parts.pop()
-    return re.sub(r"\s+" + legal + r"$", "", ",".join(parts)).strip()
+    result = ",".join(parts).strip()
+    return re.sub(
+        r"(?:\s+(?:co\.?\s*,?\s*ltd\.?|pte\.?\s*ltd\.?|" + legal + r"))+$", "", result
+    ).strip()
 
 
 def passes_institution_filter(ranking: Ranking, settings: RankingSettings) -> bool:
@@ -60,7 +124,15 @@ def passes_institution_filter(ranking: Ranking, settings: RankingSettings) -> bo
         return settings.unknown_policy == "keep"
     if ranking.status == "unlisted":
         return settings.unlisted_policy == "keep"
-    return ranking.institution_score >= settings.min_institution_score
+    if ranking.institution_score >= settings.min_institution_score:
+        return True
+    if (
+        settings.high_relevance_bypass is not None
+        and ranking.relevance_score >= settings.high_relevance_bypass
+        and ranking.institution_score >= min(settings.neutral_score, 0.6)
+    ):
+        return True
+    return False
 
 
 def manual_matches(institution: str, settings: RankingSettings) -> list[InstitutionMatch]:

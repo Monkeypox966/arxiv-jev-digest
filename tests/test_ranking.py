@@ -246,3 +246,47 @@ def test_pipeline_relevance_gate_then_metadata_filter_then_ranking_and_top_k(
     assert result["emails_sent"] == 1
     assert repeat["emails_sent"] == 0
     assert ids[1] not in messages[1].get_body(preferencelist=("plain",)).get_content()
+
+
+def test_high_relevance_bypass_protects_core_b_tier_papers_without_admitting_marginal_or_blocked(
+    paper,
+):
+    from arxiv_digest.config import InstitutionRule
+
+    settings = RankingSettings(
+        enabled=True,
+        institution_weight=0.25,
+        min_institution_score=0.80,
+        high_relevance_bypass=0.85,
+        neutral_score=0.70,
+        institutions=[
+            InstitutionRule(name="Top Lab", score=1.0, aliases=["Top Lab"]),
+            InstitutionRule(name="Solid B Lab", score=0.6, aliases=["Solid B Lab"]),
+            InstitutionRule(name="Low Lab", score=0.3, aliases=["Low Lab"]),
+        ],
+    )
+    marginal_b = rank_paper(paper, 0.72, details(paper, "Solid B Lab"), settings)
+    core_b = rank_paper(paper, 0.90, details(paper, "Solid B Lab"), settings)
+    core_low = rank_paper(paper, 0.98, details(paper, "Low Lab"), settings)
+    core_unknown = rank_paper(paper, 0.95, None, settings)
+    peripheral_top = rank_paper(paper, 0.70, details(paper, "Top Lab"), settings)
+
+    assert not passes_institution_filter(marginal_b, settings)
+    assert passes_institution_filter(core_b, settings)
+    assert not passes_institution_filter(core_low, settings)
+    assert passes_institution_filter(core_unknown, settings)
+    # A 0.95 core paper with unknown affiliation (neutral=0.70) must beat a 0.70 S-tier paper.
+    assert core_unknown.score > peripheral_top.score
+
+
+def test_normalize_folds_diacritics_pdf_umlauts_and_curly_apostrophes():
+    from arxiv_digest.ranking import normalize
+
+    assert normalize("ETH Zürich") == normalize("ETH Zurich")
+    assert normalize("Technische Universit¨ at Darmstadt") == normalize(
+        "Technische Universität Darmstadt"
+    )
+    assert normalize("King’s College London") == normalize("King's College London")
+    assert normalize("Technion – Israel") == normalize("Technion - Israel")
+    # Preserve Japanese dakuten characters (non-Latin combining marks).
+    assert normalize("ロボット工学が進化") == "ロボット工学が進化"

@@ -116,12 +116,25 @@ def main(argv=None) -> int:
                 and config.deepseek.fallback_model != config.deepseek.model
             ):
                 summary_model += f" (fallback: {config.deepseek.fallback_model})"
-            print(f"Summary model: {summary_model}; up to {config.selection.top_k} papers")
+            cooldown_note = (
+                f"; {config.selection.version_cooldown_days}d version cooldown"
+                if config.selection.version_cooldown_days
+                else ""
+            )
+            print(
+                f"Summary model: {summary_model}; up to {config.selection.top_k} papers"
+                f"{cooldown_note}"
+            )
             if config.ranking.enabled:
+                bypass_note = (
+                    f" (relevance >= {config.ranking.high_relevance_bypass:.0%} bypass)"
+                    if config.ranking.high_relevance_bypass is not None
+                    else ""
+                )
                 print(
                     f"Ranking: {1 - config.ranking.institution_weight:.0%} relevance + "
                     f"{config.ranking.institution_weight:.0%} institution; "
-                    f"institution minimum {config.ranking.min_institution_score:.0%}; "
+                    f"institution minimum {config.ranking.min_institution_score:.0%}{bypass_note}; "
                     f"unknown metadata: {config.ranking.unknown_policy}"
                 )
         elif args.command == "demo":

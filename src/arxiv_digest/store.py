@@ -16,6 +16,13 @@ def recipient_key(address: str) -> str:
     return hashlib.sha256(address.strip().casefold().encode()).hexdigest()
 
 
+def _utc_iso(value: str) -> str:
+    parsed = datetime.fromisoformat(value)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC).isoformat()
+
+
 class Store:
     """Transactional local state; copy digest.sqlite3 between Actions runs.
 
@@ -29,7 +36,7 @@ class Store:
         self.db.execute("PRAGMA busy_timeout = 10000")
         self.directory = directory
         version = self.db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in {0, 1, 2, 3, 4, 5}:
+        if version not in {0, 1, 2, 3, 4, 5, 6}:
             self.db.close()
             raise ServiceError("State schema is newer than this app; upgrade before running")
         self.db.executescript("""
@@ -48,6 +55,10 @@ class Store:
             CREATE TABLE IF NOT EXISTS sent_versions (
                 recipient TEXT NOT NULL, paper TEXT NOT NULL, version TEXT NOT NULL,
                 PRIMARY KEY(recipient, paper, version)
+            );
+            CREATE TABLE IF NOT EXISTS sent_timestamps (
+                recipient TEXT NOT NULL, paper TEXT NOT NULL, sent_at TEXT NOT NULL,
+                PRIMARY KEY(recipient, paper)
             );
             CREATE TABLE IF NOT EXISTS outbox (
                 id TEXT PRIMARY KEY, recipient TEXT NOT NULL, profile TEXT NOT NULL,
@@ -93,7 +104,29 @@ class Store:
             self.db.execute(
                 "ALTER TABLE outbox ADD COLUMN selected_versions TEXT NOT NULL DEFAULT '[]'"
             )
-        self.db.execute("PRAGMA user_version = 5")
+        if version < 6:
+            rows = self.db.execute(
+                "SELECT recipient, coalesce(nullif(sent_at, ''), created), selected "
+                "FROM outbox WHERE status='sent'"
+            ).fetchall()
+            backfill = []
+            for rec, raw_ts, selected_json in rows:
+                if not raw_ts:
+                    continue
+                try:
+                    ts = _utc_iso(raw_ts)
+                except ValueError:
+                    continue
+                for pid in json.loads(selected_json):
+                    backfill.append((rec, pid, ts))
+            if backfill:
+                self.db.executemany(
+                    "INSERT INTO sent_timestamps (recipient, paper, sent_at) VALUES (?, ?, ?) "
+                    "ON CONFLICT(recipient, paper) DO UPDATE SET "
+                    "sent_at=max(sent_timestamps.sent_at, excluded.sent_at)",
+                    backfill,
+                )
+        self.db.execute("PRAGMA user_version = 6")
         self.db.commit()
 
     def __enter__(self):
@@ -182,10 +215,41 @@ class Store:
                 ),
             )
 
+    def in_version_cooldown(
+        self,
+        recipient: str,
+        tracking_id: str,
+        *,
+        cooldown_days: int,
+        now: datetime | None = None,
+    ) -> bool:
+        if cooldown_days <= 0 or "@" not in tracking_id:
+            return False
+        paper = tracking_id.rsplit("@", 1)[0]
+        row = self.db.execute(
+            "SELECT sent_at FROM sent_timestamps WHERE recipient=? AND paper=?",
+            (recipient, paper),
+        ).fetchone()
+        if not row or not row[0]:
+            return False
+        last_sent = datetime.fromisoformat(row[0])
+        if last_sent.tzinfo is None:
+            last_sent = last_sent.replace(tzinfo=UTC)
+        current = (now or datetime.now(UTC)).astimezone(UTC)
+        return (current - last_sent.astimezone(UTC)) < timedelta(days=cooldown_days)
+
     def eligible(
-        self, recipient: str, profile: str, paper: str, *, now: datetime | None = None
+        self,
+        recipient: str,
+        profile: str,
+        paper: str,
+        *,
+        now: datetime | None = None,
+        version_cooldown_days: int = 0,
     ) -> bool:
         if self.was_sent(recipient, paper):
+            return False
+        if self.in_version_cooldown(recipient, paper, cooldown_days=version_cooldown_days, now=now):
             return False
         due = self.db.execute(
             "SELECT 1 FROM metadata_retry WHERE recipient=? AND profile=? AND paper=? "
@@ -305,8 +369,26 @@ class Store:
             )
 
     def due_metadata(
-        self, recipient: str, profile: str, *, now: datetime, limit: int
+        self,
+        recipient: str,
+        profile: str,
+        *,
+        now: datetime,
+        limit: int,
+        version_cooldown_days: int = 0,
     ) -> list[dict]:
+        cooldown_sql = ""
+        params: list = [recipient, profile, now.astimezone(UTC).isoformat()]
+        if version_cooldown_days > 0:
+            cutoff = (now.astimezone(UTC) - timedelta(days=version_cooldown_days)).isoformat()
+            cooldown_sql = (
+                "AND NOT EXISTS (SELECT 1 FROM sent_timestamps t "
+                "WHERE t.recipient=r.recipient AND instr(r.paper, '@') > 0 "
+                "AND t.paper=substr(r.paper, 1, instr(r.paper, '@') - 1) "
+                "AND t.sent_at > ?) "
+            )
+            params.append(cutoff)
+        params.append(limit)
         rows = self.db.execute(
             "SELECT payload FROM metadata_retry r WHERE recipient=? AND profile=? "
             "AND next_retry IS NOT NULL AND next_retry<=? "
@@ -314,8 +396,9 @@ class Store:
             "WHERE s.recipient=r.recipient AND s.paper=r.paper) "
             "AND NOT EXISTS (SELECT 1 FROM sent_versions v "
             "WHERE v.recipient=r.recipient AND v.paper || '@' || v.version=r.paper) "
-            "ORDER BY next_retry, paper LIMIT ?",
-            (recipient, profile, now.astimezone(UTC).isoformat(), limit),
+            + cooldown_sql
+            + "ORDER BY next_retry, paper LIMIT ?",
+            params,
         ).fetchall()
         return [json.loads(row[0]) for row in rows]
 
@@ -356,15 +439,36 @@ class Store:
                 ),
             )
 
-    def due_assessments(self, recipient: str, profile: str, *, now: datetime, limit: int):
+    def due_assessments(
+        self,
+        recipient: str,
+        profile: str,
+        *,
+        now: datetime,
+        limit: int,
+        version_cooldown_days: int = 0,
+    ):
+        cooldown_sql = ""
+        params: list = [recipient, profile, now.astimezone(UTC).isoformat()]
+        if version_cooldown_days > 0:
+            cutoff = (now.astimezone(UTC) - timedelta(days=version_cooldown_days)).isoformat()
+            cooldown_sql = (
+                "AND NOT EXISTS (SELECT 1 FROM sent_timestamps t "
+                "WHERE t.recipient=r.recipient AND instr(r.paper, '@') > 0 "
+                "AND t.paper=substr(r.paper, 1, instr(r.paper, '@') - 1) "
+                "AND t.sent_at > ?) "
+            )
+            params.append(cutoff)
+        params.append(limit)
         rows = self.db.execute(
             "SELECT payload FROM assessment_retry r WHERE recipient=? AND profile=? "
             "AND next_retry<=? AND NOT EXISTS "
             "(SELECT 1 FROM sent s WHERE s.recipient=r.recipient AND s.paper=r.paper) "
             "AND NOT EXISTS (SELECT 1 FROM sent_versions v "
             "WHERE v.recipient=r.recipient AND v.paper || '@' || v.version=r.paper) "
-            "ORDER BY next_retry, paper LIMIT ?",
-            (recipient, profile, now.astimezone(UTC).isoformat(), limit),
+            + cooldown_sql
+            + "ORDER BY next_retry, paper LIMIT ?",
+            params,
         ).fetchall()
         return [json.loads(row[0]) for row in rows]
 
@@ -504,21 +608,28 @@ class Store:
         recipient, profile, candidates, selected, _, source, announcement, updates, versions = row
         with self.db:
             if outcome == "sent":
+                sent_ts = (now or datetime.now(UTC)).astimezone(UTC).isoformat()
+                selected_ids = json.loads(selected)
+                version_pairs = json.loads(versions)
                 self.db.executemany(
                     "INSERT OR IGNORE INTO reviewed VALUES (?, ?, ?)",
                     [(recipient, profile, p) for p in json.loads(candidates)],
                 )
                 self.db.executemany(
                     "INSERT OR IGNORE INTO sent VALUES (?, ?)",
-                    [(recipient, p) for p in json.loads(selected)],
+                    [(recipient, p) for p in selected_ids],
                 )
                 self.db.executemany(
                     "INSERT OR IGNORE INTO sent_versions VALUES (?, ?, ?)",
-                    [(recipient, p, version) for p, version in json.loads(versions)],
+                    [(recipient, p, version) for p, version in version_pairs],
                 )
-                completed = json.loads(selected) + [
-                    p + "@" + version for p, version in json.loads(versions)
-                ]
+                self.db.executemany(
+                    "INSERT INTO sent_timestamps (recipient, paper, sent_at) VALUES (?, ?, ?) "
+                    "ON CONFLICT(recipient, paper) DO UPDATE SET "
+                    "sent_at=max(sent_timestamps.sent_at, excluded.sent_at)",
+                    [(recipient, p, sent_ts) for p in selected_ids],
+                )
+                completed = selected_ids + [p + "@" + version for p, version in version_pairs]
                 self.db.executemany(
                     "DELETE FROM metadata_retry WHERE recipient=? AND paper=?",
                     [(recipient, p) for p in completed],
@@ -532,7 +643,7 @@ class Store:
                     self._advance_checkpoint(recipient, source_key, date)
                 self.db.execute(
                     "UPDATE outbox SET status='sent', sent_at=? WHERE id=?",
-                    ((now or datetime.now(UTC)).astimezone(UTC).isoformat(), delivery_id),
+                    (sent_ts, delivery_id),
                 )
             elif outcome == "retry":
                 self.db.execute("DELETE FROM outbox WHERE id=?", (delivery_id,))

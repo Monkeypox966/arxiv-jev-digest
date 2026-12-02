@@ -113,6 +113,7 @@ class SelectionSettings(Settings):
     min_score: float = Field(default=0.6, ge=0, le=1)
     exclude_threshold: float = Field(default=0.85, ge=0, le=1)
     combine: Literal["max", "noisy_or"] = "max"
+    version_cooldown_days: int = Field(default=0, ge=0, le=365)
 
 
 def email_address(value: str) -> str:
@@ -196,6 +197,7 @@ class RankingSettings(Settings):
     enabled: bool = False
     institution_weight: float = Field(default=0.20, ge=0, le=0.5)
     min_institution_score: float = Field(default=0.6, ge=0, le=1)
+    high_relevance_bypass: float | None = Field(default=None, ge=0, le=1)
     unknown_policy: Literal["keep", "exclude"] = "keep"
     unlisted_policy: Literal["keep", "exclude"] = "keep"
     neutral_score: float = Field(default=0.6, ge=0, le=1)

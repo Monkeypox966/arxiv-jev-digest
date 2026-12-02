@@ -298,9 +298,7 @@ def test_only_explicit_smtp_rejections_clear_uncertain_attempt(config, error):
 def test_known_b_tier_is_filtered_without_treating_missing_evidence_as_low_quality(config, paper):
     config.ranking.enabled = True
     config.ranking.min_institution_score = 0.8
-    details = PaperDetails(
-        affiliations=[Affiliation(institution="Harvard University", source=paper.pdf_url)]
-    )
+    details = PaperDetails(affiliations=[Affiliation(institution="ROBOTIS", source=paper.pdf_url)])
     assert not passes_institution_filter(
         rank_paper(paper, 0.99, details, config.ranking), config.ranking
     )

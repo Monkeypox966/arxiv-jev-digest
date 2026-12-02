@@ -7,43 +7,52 @@
 ## 默认设置
 
 ```toml
+[selection]
+top_k = 25
+min_score = 0.60
+exclude_threshold = 0.85
+combine = "max"
+version_cooldown_days = 30
+
 [ranking]
 enabled = true
-institution_weight = 0.40
+institution_weight = 0.25
 min_institution_score = 0.80
+high_relevance_bypass = 0.85
 unknown_policy = "keep"
 unlisted_policy = "keep"
-neutral_score = 0.60
+neutral_score = 0.70
 assess_unlisted = true
 learn_institutions = true
 assessment_cache_days = 30
 assessment_retry_hours = 168
 assessment_min_confidence = 0.80
-assessment_limit_per_run = 12
-assessment_retry_limit_per_run = 20
+assessment_limit_per_run = 20
+assessment_retry_limit_per_run = 25
 ```
 
 `enrichment.enabled = true` 是开启机构排序的前提。所有达到相关性门槛的论文都先核实机构，不在旧的 Top K 中二次重排。只有最终入选论文生成摘要；机构提取本身可能调用 DeepSeek，查阅量与费用因此增加。机构结果单独缓存，可复用。
 
-- 综合分 = `(1 − institution_weight) × Jev 相关性分 + institution_weight × 机构分`。机构权重取值 0–0.5，确保相关性权重至少一半。
+- 综合分 = `(1 − institution_weight) × Jev 相关性分 + institution_weight × 机构分`。当前配置使用相关性 75% + 机构偏好 25%（`institution_weight = 0.25`），保证核心人形高相关论文即使暂未提取到机构（中性基线 `neutral_score = 0.70`），也不会被低相关高机构论文反超。
 - 先检查相关性 `selection.min_score` 与排除规则。高机构分不能让不相关论文通过。
 - 机构分取从论文 / 项目页提取、带来源的署名机构清单中的**最高分**，不要求逐个作者对应，不累计机构数量，不区分一作或通讯作者，不凭作者名猜测机构。
-- 已核实机构但未命中名单：开启辅助评估后，尝试核实机构身份及官网研究资料，再给有证据的辅助偏好分；没有足够资料时仍为 `unlisted`，默认用 60 分中性基线并保留。设 `unlisted_policy = "exclude"` 可选择严格排除未评估机构。
-- 未提取到带来源的署名机构：标记 `unknown`，默认保留并用 60 分中性基线。设 `unknown_policy = "exclude"` 可严格移除。不因缺少作者对应关系而拒绝机构或补查。
-- `min_institution_score` 作用于人工评分或已有证据的辅助评分，取值 0–1；默认 0.8 会移除人工 B / 0.6 档，改为 0.6 可保留 B 档，设为 0 不按分值过滤。中性保底并非已判定机构较弱，未评估和未知机构分别由两项 policy 决定。
+- 已核实机构但未命中名单：开启辅助评估后，尝试核实机构身份及官网研究资料，再给有证据的辅助偏好分；没有足够资料时仍为 `unlisted`，默认用 70 分中性基线并保留。设 `unlisted_policy = "exclude"` 可选择严格排除未评估机构。
+- 未提取到带来源的署名机构：标记 `unknown`，默认保留并用 70 分中性基线。设 `unknown_policy = "exclude"` 可严格移除。不因缺少作者对应关系而拒绝机构或补查。
+- `min_institution_score` 作用于人工评分或已有证据的辅助评分，取值 0–1；默认 0.80 会过滤边际 B 档论文，但开启 `high_relevance_bypass = 0.85` 后，相关性达到 0.85 且命中已收录 B 档（`≥ 0.60`）的核心方向论文会被保留（仍按机构分排在 S/A 档之后），避免高价值核心论文因机构分档被误杀。中性保底并非已判定机构较弱，未评估和未知机构分别由两项 policy 决定。
+- 短期版本去重：`selection.version_cooldown_days = 30` 会跳过已推送论文在 30 天内出现的修订版（`v1 → v2/v3`），不消耗 Jev 额度也不占当日 `top_k` 席位；若 `v1` 当时未推送，则 `v2` 不受冷却期限制。
 - 同分按相关性、arXiv ID 稳定排序。相关性分、综合排序分、机构分及匹配依据保留在 JSON 报告中，邮件不展示这些诊断明细。
 
 默认名单位于 [`institutions.json`](../src/arxiv_digest/data/institutions.json)：
 
 | 分值 | 默认偏好示例 |
 | --- | --- |
-| S / 1.0 | Stanford、CMU、MIT、UC Berkeley、清华、北大、上海交大、浙大、ETH、TUM、KAIST、NUS、NTU、HKUST、CUHK；NVIDIA、Physical Intelligence、Figure、银河通用、智元、RobotEra、Galaxea、Agility、Apptronik、1X 等 |
-| A / 0.8 | 北航、同济、南科大、西湖大学、复旦、中科大、哈工大、UT Austin、UPenn、UCSD、EPFL、牛津、剑桥等；傅利叶、Generalist AI、Covariant 等 |
-| B / 0.6 | Harvard、UCLA、武汉大学、北京邮电大学、Purdue、Aalto、ShanghaiTech、University of Nevada Reno、ROBOTIS 等 |
+| S / 1.0 | MIT、Stanford、CMU、UC Berkeley、UCSD、Georgia Tech、UT Austin、Caltech、UMich、UW、UPenn、NYU、Columbia、SFU、ETH、TUM、EPFL、IIT（Istituto Italiano di Tecnologia）、DLR、MPI-IS、TU Delft、TU Darmstadt、清华、北大、上海交大、浙大、HKUST、CUHK、HKU、NUS、NTU、KAIST、东大、上海 AI Lab、上海期智、BIGAI、BAAI、中科院自动化所；NVIDIA、Amazon FAR、Google DeepMind、Meta AI、OpenAI、TRI、Physical Intelligence、Skild AI、Figure、Boston Dynamics、RAI、Tesla、Agility、Apptronik、1X、ByteDance Seed、Horizon Robotics、Tencent Robotics X、宇树、银河通用、智元、逐际、星动纪元、星海图、自变量、千寻智能、优必选等 |
+| A / 0.8 | Harvard、UCLA、ShanghaiTech、Northeastern、Purdue、Oregon State、Notre Dame、TU Wien、Pisa、Twente、DFKI、Mila、北航、同济、南科大、西湖大学、复旦、中科大、哈工大、上海创智学院、中关村学院、深圳理工大学、UT Dallas、Oxford、Cambridge、KIT 等；Huawei、Alibaba DAMO、Ant/Robbyant、Xiaomi、Meituan、Fourier、EngineAI、Booster、Sunday Robotics、World Labs、小鹏机器人、魔法原子等 |
+| B / 0.6 | 武汉大学、北京邮电大学、电子科大、天津大学、延世大学、中科院计算所/软件所、ROBOTIS 等（边际论文过滤，`≥ 0.85` 核心方向论文受高相关保护） |
 
 名单不穷尽所有优秀机构；尤其“未列入”仅表示当前规则未收录。建议根据实际研究偏好增补，不必照搬分档。
 
-当前名单根据用户提供的 S / A / B 分级整理为 232 家（38 / 132 / 62 家），完整条目及别名见[机构名单](institution-list.md)。重复机构取最高档；未在新资料中分级的原有条目保留旧分数。
+当前名单经 2026-12-02 面向人形机器人方向的系统重构与补全后共 **337 家**（S / A / B 分别为 **70 / 221 / 46 家**），完整条目及别名见[机构名单](institution-list.md)。
 
 ## 名单外机构的辅助评估
 
@@ -121,7 +130,7 @@ aliases = ["Example Robotics Institute"]
 
 同一机构名称中，明确校区 / 下属研究所的更具体匹配优先，覆盖其内部包含的母校 / 总院名字。例如 HKUST 广州为 A、HKUST 本部为 S；中科院计算所为 B，不能被总院的 A 覆盖。独立列出的合作机构仍分别计分、取最高值。通用单词公司名如 Humanoid、Intrinsic、Flexion、ugo 使用整名匹配，避免把研究主题误当公司。
 
-示例配置采用相关性 60% + 机构偏好 40%。邮件聚焦摘要、作者简表、机构概览和论文 / 项目链接，不展示评分依据或逐作者机构对应。`digest.json` 的每篇记录保留完整 `ranking`、机构清单和来源；同目录 `ranking-audit.json` 记录所有通过相关性门槛的候选、机构匹配、是否通过机构过滤、是否入选，便于检查被移除的论文。切换权重、名单或机构判别策略会重新考虑窗口内未发送论文，复用原 Jev 判断；摘要提示词版本变化时生成新版摘要，已发送论文不会自动重发。
+示例配置采用相关性 75% + 机构偏好 25%（`neutral_score = 0.70`、`high_relevance_bypass = 0.85`）。邮件聚焦摘要、作者简表、机构概览和论文 / 项目链接，不展示评分依据或逐作者机构对应。`digest.json` 的每篇记录保留完整 `ranking`、机构清单和来源；同目录 `ranking-audit.json` 记录所有通过相关性门槛的候选、机构匹配、是否通过机构过滤、是否入选，便于检查被移除的论文。切换权重、名单或机构判别策略会重新考虑窗口内未发送论文，复用原 Jev 判断；摘要提示词版本变化时生成新版摘要，已发送论文不会自动重发。
 
 ## 实现参考
 

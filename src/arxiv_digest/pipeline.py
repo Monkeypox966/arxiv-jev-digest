@@ -289,27 +289,42 @@ def _run(
                     papers[paper.id] = paper
         fetched = list(papers.values())
         LOG.info("Fetched %d unique arXiv candidate papers", len(fetched))
-        pools, retried, assessment_retried = {}, set(), set()
+        pools, retried, assessment_retried, cooldown_skipped = {}, set(), set(), set()
+        cooldown_days = config.selection.version_cooldown_days
         for address in targets:
             pool = {}
+            rec_key = recipient_key(address)
             for category, group in groups.items():
                 checkpoint = checkpoints.get((address, category))
                 for paper in group:
-                    if (
+                    in_window = (
                         not catch_up
                         or not paper.announced
                         or paper.announced == latest_by_group[category]
                         or (checkpoint and paper.announced > checkpoint)
-                    ) and store.eligible(
-                        recipient_key(address), profile, paper.tracking_id, now=now
+                    )
+                    if not in_window:
+                        continue
+                    if store.in_version_cooldown(
+                        rec_key, paper.tracking_id, cooldown_days=cooldown_days, now=now
+                    ):
+                        cooldown_skipped.add(paper.tracking_id)
+                        continue
+                    if store.eligible(
+                        rec_key,
+                        profile,
+                        paper.tracking_id,
+                        now=now,
+                        version_cooldown_days=cooldown_days,
                     ):
                         pool[paper.id] = papers[paper.id]
             if config.enrichment.enabled and config.enrichment.retry_missing_affiliations:
                 for raw in store.due_metadata(
-                    recipient_key(address),
+                    rec_key,
                     profile,
                     now=now,
                     limit=config.enrichment.retry_limit_per_run,
+                    version_cooldown_days=cooldown_days,
                 ):
                     paper = papers.get(raw["id"]) or Paper(**raw)
                     categories = (
@@ -328,10 +343,11 @@ def _run(
                     retried.add(paper.id)
             if config.ranking.enabled and config.ranking.assess_unlisted:
                 for raw in store.due_assessments(
-                    recipient_key(address),
+                    rec_key,
                     profile,
                     now=now,
                     limit=config.ranking.assessment_retry_limit_per_run,
+                    version_cooldown_days=cooldown_days,
                 ):
                     paper = papers.get(raw["id"]) or Paper(**raw)
                     categories = (
@@ -349,6 +365,12 @@ def _run(
                     papers[paper.id] = paper
                     assessment_retried.add(paper.id)
             pools[address] = list(pool.values())
+        if cooldown_skipped:
+            LOG.info(
+                "Skipped %d recent replacement version(s) within %d-day cooldown",
+                len(cooldown_skipped),
+                cooldown_days,
+            )
         wanted = {p.id: p for pool in pools.values() for p in pool}
         decisions = {}
         uncached = []
@@ -451,6 +473,8 @@ def _run(
             audit = {
                 "institution_weight": config.ranking.institution_weight,
                 "min_institution_score": config.ranking.min_institution_score,
+                "high_relevance_bypass": config.ranking.high_relevance_bypass,
+                "neutral_score": config.ranking.neutral_score,
                 "unknown_policy": config.ranking.unknown_policy,
                 "unlisted_policy": config.ranking.unlisted_policy,
                 "papers": [
@@ -498,6 +522,7 @@ def _run(
             },
             "metadata_retries": len(retried),
             "institution_assessment_retries": len(assessment_retried),
+            "version_cooldown_skipped": len(cooldown_skipped),
             "new_candidates": len(wanted),
             "jev_calls": len(uncached),
             "summary_calls": len(unsummarized),
@@ -621,7 +646,7 @@ def _run(
                 except BaseException:
                     store.cancel_before_send(delivery)
                     raise
-                send_prepared(store, delivery, mailer, message, outbox_hook=outbox_hook)
+                send_prepared(store, delivery, mailer, message, outbox_hook=outbox_hook, now=now)
                 stats["emails_sent"] += 1
                 LOG.info("Delivered digest to recipient %d", index)
         if not dry_run and not stats["emails_sent"]:

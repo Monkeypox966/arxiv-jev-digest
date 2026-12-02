@@ -3,7 +3,8 @@
     "name": "1X Technologies",
     "score": 1,
     "aliases": [
-      "1X Technologies"
+      "1X Technologies",
+      "1X Robotics"
     ]
   },
   {
@@ -13,7 +14,9 @@
       "Agibot",
       "智元机器人",
       "Agibot / 智元机器人",
-      "智元机器人（AgiBot）"
+      "智元机器人（AgiBot）",
+      "AgiBot",
+      "AgiBot Research"
     ]
   },
   {
@@ -34,10 +37,56 @@
     ]
   },
   {
+    "name": "Amazon FAR",
+    "score": 1,
+    "aliases": [
+      "Amazon FAR",
+      "Amazon FAR (Frontier AI & Robotics)",
+      "Amazon Frontier AI & Robotics",
+      "Frontier AI & Robotics",
+      "Amazon Robotics",
+      "Amazon Science"
+    ]
+  },
+  {
     "name": "Apptronik",
     "score": 1,
     "aliases": [
       "Apptronik"
+    ]
+  },
+  {
+    "name": "Beijing Academy of Artificial Intelligence",
+    "score": 1,
+    "aliases": [
+      "Beijing Academy of Artificial Intelligence",
+      "北京智源人工智能研究院",
+      "BAAI",
+      "北京智源人工智能研究院（BAAI）"
+    ]
+  },
+  {
+    "name": "Beijing Innovation Center of Humanoid Robotics",
+    "score": 1,
+    "aliases": [
+      "Beijing Innovation Center of Humanoid Robotics",
+      "北京人形机器人创新中心",
+      "Beijing Innovation Center of Humanoid Robots",
+      "X-Humanoid",
+      "Beijing Humanoid Robot Innovation Center",
+      "天工机器人"
+    ]
+  },
+  {
+    "name": "Beijing Institute for General Artificial Intelligence",
+    "score": 1,
+    "aliases": [
+      "Beijing Institute for General Artificial Intelligence",
+      "BIGAI",
+      "State Key Laboratory of General Artificial Intelligence, BIGAI",
+      "State Key Laboratory of General Artificial Intelligence",
+      "State Key Lab of General AI",
+      "北京通用人工智能研究院"
     ]
   },
   {
@@ -46,6 +95,28 @@
     "aliases": [
       "Boston Dynamics",
       "波士顿动力"
+    ]
+  },
+  {
+    "name": "ByteDance Seed",
+    "score": 1,
+    "aliases": [
+      "ByteDance Seed",
+      "ByteDance Research",
+      "ByteDance",
+      "字节跳动",
+      "字节跳动Seed"
+    ]
+  },
+  {
+    "name": "California Institute of Technology",
+    "score": 1,
+    "aliases": [
+      "California Institute of Technology",
+      "Caltech",
+      "加州理工学院",
+      "加州理工",
+      "Caltech（加州理工）"
     ]
   },
   {
@@ -67,6 +138,41 @@
       "CUHK",
       "香港中文大学",
       "香港中文大学（CUHK）"
+    ]
+  },
+  {
+    "name": "Columbia University",
+    "score": 1,
+    "aliases": [
+      "Columbia University",
+      "哥伦比亚大学",
+      "Columbia University（哥伦比亚大学）"
+    ]
+  },
+  {
+    "name": "Delft University of Technology",
+    "score": 1,
+    "aliases": [
+      "Delft University of Technology",
+      "TU Delft",
+      "代尔夫特理工大学",
+      "代尔夫特理工",
+      "TU Delft（代尔夫特理工）",
+      "Delft Center for Systems and Control"
+    ]
+  },
+  {
+    "name": "EPFL",
+    "score": 1,
+    "aliases": [
+      "EPFL",
+      "École polytechnique fédérale de Lausanne",
+      "洛桑联邦理工学院",
+      "洛桑联邦理工",
+      "EPFL（洛桑联邦理工）",
+      "Ecole Polytechnique Federale de Lausanne",
+      "Swiss Federal Institute of Technology Lausanne",
+      "LASA, EPFL"
     ]
   },
   {
@@ -101,7 +207,43 @@
       "Galaxy General Robotics",
       "银河通用",
       "Galbot / 银河通用",
-      "银河通用（Galbot）"
+      "银河通用（Galbot）",
+      "Beijing Galbot",
+      "Galbot Robotics"
+    ]
+  },
+  {
+    "name": "Georgia Institute of Technology",
+    "score": 1,
+    "aliases": [
+      "Georgia Institute of Technology",
+      "Georgia Tech",
+      "佐治亚理工学院",
+      "佐治亚理工",
+      "Georgia Tech（佐治亚理工）",
+      "Georgia Inst. of Technology",
+      "Georgia Inst of Technology",
+      "GaTech"
+    ]
+  },
+  {
+    "name": "German Aerospace Center",
+    "score": 1,
+    "aliases": [
+      "German Aerospace Center",
+      "DLR",
+      "German Aerospace Center（DLR）",
+      "Deutsches Zentrum für Luft- und Raumfahrt"
+    ]
+  },
+  {
+    "name": "Google",
+    "score": 1,
+    "match_mode": "exact",
+    "aliases": [
+      "Google",
+      "Google LLC",
+      "Google Inc."
     ]
   },
   {
@@ -110,7 +252,9 @@
     "aliases": [
       "Google DeepMind",
       "Google Robotics",
-      "DeepMind"
+      "DeepMind",
+      "Google Research",
+      "Google Brain"
     ]
   },
   {
@@ -121,6 +265,27 @@
       "HKUST",
       "香港科技大学",
       "香港科技大学（HKUST）"
+    ]
+  },
+  {
+    "name": "Horizon Robotics",
+    "score": 1,
+    "aliases": [
+      "Horizon Robotics",
+      "地平线",
+      "D-Robotics",
+      "地瓜机器人",
+      "Horizon Robotics Inc."
+    ]
+  },
+  {
+    "name": "IHMC",
+    "score": 1,
+    "aliases": [
+      "IHMC",
+      "Institute for Human and Machine Cognition",
+      "Florida Institute for Human and Machine Cognition",
+      "IHMC Robotics"
     ]
   },
   {
@@ -144,6 +309,19 @@
     ]
   },
   {
+    "name": "Italian Institute of Technology",
+    "score": 1,
+    "aliases": [
+      "Italian Institute of Technology",
+      "Italian Institute of Technology（IIT）",
+      "Istituto Italiano di Tecnologia",
+      "IIT Genoa",
+      "IIT Genova",
+      "Italian Institute of Technology (IIT)",
+      "Istituto Italiano di Tecnologia (IIT)"
+    ]
+  },
+  {
     "name": "KAIST",
     "score": 1,
     "aliases": [
@@ -161,6 +339,40 @@
       "MIT",
       "麻省理工学院",
       "MIT（麻省理工学院）"
+    ]
+  },
+  {
+    "name": "Max Planck Institute for Intelligent Systems",
+    "score": 1,
+    "aliases": [
+      "Max Planck Institute for Intelligent Systems",
+      "MPI-IS",
+      "MPI for Intelligent Systems"
+    ]
+  },
+  {
+    "name": "Meta",
+    "score": 1,
+    "match_mode": "exact",
+    "aliases": [
+      "Meta",
+      "Meta Inc.",
+      "Meta Platforms, Inc."
+    ]
+  },
+  {
+    "name": "Meta AI",
+    "score": 1,
+    "aliases": [
+      "Meta AI",
+      "Meta Reality Labs",
+      "FAIR, Meta",
+      "Meta Platforms",
+      "Facebook AI Research",
+      "Meta FAIR",
+      "Meta AI（FAIR）",
+      "Meta Robotics",
+      "FAIR, Meta AI"
     ]
   },
   {
@@ -184,6 +396,16 @@
     ]
   },
   {
+    "name": "New York University",
+    "score": 1,
+    "aliases": [
+      "New York University",
+      "NYU",
+      "纽约大学",
+      "New York University（NYU）"
+    ]
+  },
+  {
     "name": "NVIDIA",
     "score": 1,
     "aliases": [
@@ -191,7 +413,17 @@
       "英伟达",
       "NVIDIA GEAR / Research",
       "NVIDIA GEAR",
-      "NVIDIA Research"
+      "NVIDIA Research",
+      "NVIDIA Robotics",
+      "NVIDIA Corporation"
+    ]
+  },
+  {
+    "name": "OpenAI",
+    "score": 1,
+    "aliases": [
+      "OpenAI",
+      "OpenAI Robotics"
     ]
   },
   {
@@ -199,7 +431,9 @@
     "score": 1,
     "aliases": [
       "Peking University",
-      "北京大学"
+      "北京大学",
+      "PKU",
+      "CFCS, Peking University"
     ]
   },
   {
@@ -223,7 +457,10 @@
       "The Robotics and AI Institute",
       "RAI Institute",
       "Robotics & AI Institute（RAI）",
-      "Robotics and Artificial Intelligence Institute"
+      "Robotics and Artificial Intelligence Institute",
+      "Boston Dynamics AI Institute",
+      "BD AI Institute",
+      "The AI Institute"
     ]
   },
   {
@@ -232,7 +469,10 @@
     "aliases": [
       "Shanghai Artificial Intelligence Laboratory",
       "上海人工智能实验室",
-      "Shanghai AI Laboratory"
+      "Shanghai AI Laboratory",
+      "Shanghai AI Lab",
+      "PJLab",
+      "浦江实验室"
     ]
   },
   {
@@ -243,6 +483,23 @@
       "Shanghai Jiaotong University",
       "SJTU",
       "上海交通大学"
+    ]
+  },
+  {
+    "name": "Shanghai Qi Zhi Institute",
+    "score": 1,
+    "aliases": [
+      "Shanghai Qi Zhi Institute",
+      "Shanghai Qizhi Institute",
+      "上海期智研究院"
+    ]
+  },
+  {
+    "name": "Simon Fraser University",
+    "score": 1,
+    "aliases": [
+      "Simon Fraser University",
+      "SFU"
     ]
   },
   {
@@ -275,6 +532,18 @@
     ]
   },
   {
+    "name": "Tencent Robotics X",
+    "score": 1,
+    "aliases": [
+      "Tencent Robotics X",
+      "Robotics X",
+      "腾讯 Robotics X",
+      "腾讯机器人实验室",
+      "Tencent AI Lab",
+      "Tencent"
+    ]
+  },
+  {
     "name": "Tesla",
     "score": 1,
     "aliases": [
@@ -286,11 +555,35 @@
     ]
   },
   {
+    "name": "Toyota Research Institute",
+    "score": 1,
+    "aliases": [
+      "Toyota Research Institute",
+      "TRI",
+      "Toyota Research Institute（TRI）"
+    ]
+  },
+  {
     "name": "Tsinghua University",
     "score": 1,
     "aliases": [
       "Tsinghua University",
-      "清华大学"
+      "清华大学",
+      "IIIS, Tsinghua",
+      "AIR, Tsinghua"
+    ]
+  },
+  {
+    "name": "TU Darmstadt",
+    "score": 1,
+    "aliases": [
+      "TU Darmstadt",
+      "达姆施塔特工业大学",
+      "TU Darmstadt（达姆施塔特工业大学）",
+      "Technische Universität Darmstadt",
+      "Technical University of Darmstadt",
+      "Technische Universitaet Darmstadt",
+      "hessian.AI"
     ]
   },
   {
@@ -311,7 +604,9 @@
       "宇树科技",
       "宇树机器人",
       "Unitree Robotics",
-      "宇树科技（Unitree）"
+      "宇树科技（Unitree）",
+      "Unitree Technology",
+      "杭州宇树科技"
     ]
   },
   {
@@ -328,11 +623,94 @@
     ]
   },
   {
+    "name": "University of California, San Diego",
+    "score": 1,
+    "aliases": [
+      "University of California, San Diego",
+      "University of California San Diego",
+      "UC San Diego",
+      "UCSD",
+      "加州大学圣迭戈分校",
+      "UC San Diego（UCSD）"
+    ]
+  },
+  {
+    "name": "University of Hong Kong",
+    "score": 1,
+    "aliases": [
+      "University of Hong Kong",
+      "香港大学",
+      "HKU",
+      "香港大学（HKU）",
+      "The University of Hong Kong"
+    ]
+  },
+  {
+    "name": "University of Michigan",
+    "score": 1,
+    "aliases": [
+      "University of Michigan",
+      "密歇根大学",
+      "University of Michigan（密歇根大学）",
+      "UMich",
+      "University of Michigan, Ann Arbor",
+      "University of Michigan-Ann Arbor"
+    ]
+  },
+  {
+    "name": "University of Pennsylvania",
+    "score": 1,
+    "aliases": [
+      "University of Pennsylvania",
+      "UPenn",
+      "宾夕法尼亚大学",
+      "University of Pennsylvania（宾夕法尼亚大学）",
+      "GRASP Laboratory",
+      "GRASP Lab"
+    ]
+  },
+  {
+    "name": "University of Texas at Austin",
+    "score": 1,
+    "aliases": [
+      "University of Texas at Austin",
+      "UT Austin",
+      "德克萨斯大学奥斯汀分校",
+      "University of Texas at Austin（UT Austin）",
+      "UT-Austin",
+      "The University of Texas at Austin"
+    ]
+  },
+  {
+    "name": "University of Tokyo",
+    "score": 1,
+    "aliases": [
+      "University of Tokyo",
+      "东京大学",
+      "University of Tokyo（东京大学）",
+      "The University of Tokyo",
+      "UTokyo",
+      "JSK Lab"
+    ]
+  },
+  {
+    "name": "University of Washington",
+    "score": 1,
+    "aliases": [
+      "University of Washington",
+      "华盛顿大学",
+      "University of Washington（华盛顿大学）",
+      "UW Seattle",
+      "Paul G. Allen School"
+    ]
+  },
+  {
     "name": "Zhejiang University",
     "score": 1,
     "aliases": [
       "Zhejiang University",
-      "浙江大学"
+      "浙江大学",
+      "ZJU"
     ]
   },
   {
@@ -341,7 +719,9 @@
     "aliases": [
       "千寻智能",
       "Spirit AI",
-      "千寻智能（Spirit AI）"
+      "千寻智能（Spirit AI）",
+      "Spirit.AI",
+      "SpiritAI"
     ]
   },
   {
@@ -350,7 +730,9 @@
     "aliases": [
       "星动纪元",
       "RobotEra",
-      "星动纪元（RobotEra）"
+      "星动纪元（RobotEra）",
+      "Robot Era",
+      "Beijing Robot Era"
     ]
   },
   {
@@ -359,7 +741,9 @@
     "aliases": [
       "星海图",
       "Galaxea",
-      "星海图（Galaxea）"
+      "星海图（Galaxea）",
+      "Galaxea AI",
+      "Galaxea Dynamics"
     ]
   },
   {
@@ -368,7 +752,9 @@
     "aliases": [
       "自变量机器人",
       "X Square Robot",
-      "自变量机器人（X Square Robot）"
+      "自变量机器人（X Square Robot）",
+      "X-Square Robot",
+      "X Square"
     ]
   },
   {
@@ -377,7 +763,30 @@
     "aliases": [
       "逐际动力",
       "LimX Dynamics",
-      "逐际动力（LimX Dynamics）"
+      "逐际动力（LimX Dynamics）",
+      "LimX Dynamics Technology",
+      "LimX"
+    ]
+  },
+  {
+    "name": "A*STAR",
+    "score": 0.8,
+    "aliases": [
+      "A*STAR",
+      "Agency for Science, Technology and Research",
+      "Agency for Science Technology and Research",
+      "新加坡科技研究局",
+      "Institute for Infocomm Research",
+      "I2R, A*STAR"
+    ]
+  },
+  {
+    "name": "Aalto University",
+    "score": 0.8,
+    "aliases": [
+      "Aalto University",
+      "阿尔托大学",
+      "Aalto University（阿尔托大学）"
     ]
   },
   {
@@ -397,6 +806,41 @@
     ]
   },
   {
+    "name": "Alibaba",
+    "score": 0.8,
+    "aliases": [
+      "Alibaba",
+      "Alibaba DAMO Academy",
+      "DAMO Academy",
+      "Alibaba Cloud",
+      "Alibaba Group",
+      "达摩院",
+      "阿里巴巴"
+    ]
+  },
+  {
+    "name": "Amazon",
+    "score": 0.8,
+    "match_mode": "exact",
+    "aliases": [
+      "Amazon",
+      "Amazon.com",
+      "Amazon Inc."
+    ]
+  },
+  {
+    "name": "Ant Group / Robbyant",
+    "score": 0.8,
+    "aliases": [
+      "Ant Group / Robbyant",
+      "Robbyant",
+      "Ant Group",
+      "Ant Group Company",
+      "蚂蚁灵波",
+      "蚂蚁集团"
+    ]
+  },
+  {
     "name": "ANYbotics",
     "score": 0.8,
     "aliases": [
@@ -406,9 +850,48 @@
   {
     "name": "Apple",
     "score": 0.8,
+    "match_mode": "exact",
     "aliases": [
       "Apple",
-      "苹果公司"
+      "苹果公司",
+      "Apple Inc."
+    ]
+  },
+  {
+    "name": "Apple Machine Learning Research",
+    "score": 0.8,
+    "aliases": [
+      "Apple Machine Learning Research",
+      "Apple AI/ML",
+      "Apple Robotics"
+    ]
+  },
+  {
+    "name": "Arizona State University",
+    "score": 0.8,
+    "aliases": [
+      "Arizona State University",
+      "ASU"
+    ]
+  },
+  {
+    "name": "Australian National University",
+    "score": 0.8,
+    "aliases": [
+      "Australian National University",
+      "The Australian National University",
+      "ANU",
+      "澳大利亚国立大学"
+    ]
+  },
+  {
+    "name": "Baidu",
+    "score": 0.8,
+    "aliases": [
+      "Baidu",
+      "Baidu Research",
+      "百度",
+      "百度研究院"
     ]
   },
   {
@@ -423,24 +906,6 @@
     ]
   },
   {
-    "name": "Beijing Academy of Artificial Intelligence",
-    "score": 0.8,
-    "aliases": [
-      "Beijing Academy of Artificial Intelligence",
-      "北京智源人工智能研究院",
-      "BAAI",
-      "北京智源人工智能研究院（BAAI）"
-    ]
-  },
-  {
-    "name": "Beijing Innovation Center of Humanoid Robotics",
-    "score": 0.8,
-    "aliases": [
-      "Beijing Innovation Center of Humanoid Robotics",
-      "北京人形机器人创新中心"
-    ]
-  },
-  {
     "name": "Beijing Institute of Technology",
     "score": 0.8,
     "aliases": [
@@ -449,14 +914,50 @@
     ]
   },
   {
-    "name": "California Institute of Technology",
+    "name": "Beijing University of Technology",
     "score": 0.8,
     "aliases": [
-      "California Institute of Technology",
-      "Caltech",
-      "加州理工学院",
-      "加州理工",
-      "Caltech（加州理工）"
+      "Beijing University of Technology",
+      "北京工业大学",
+      "BJUT"
+    ]
+  },
+  {
+    "name": "Bielefeld University",
+    "score": 0.8,
+    "aliases": [
+      "Bielefeld University",
+      "Universität Bielefeld"
+    ]
+  },
+  {
+    "name": "Boston University",
+    "score": 0.8,
+    "aliases": [
+      "Boston University"
+    ]
+  },
+  {
+    "name": "Brown University",
+    "score": 0.8,
+    "aliases": [
+      "Brown University",
+      "布朗大学"
+    ]
+  },
+  {
+    "name": "Chalmers University of Technology",
+    "score": 0.8,
+    "aliases": [
+      "Chalmers University of Technology"
+    ]
+  },
+  {
+    "name": "Charles University",
+    "score": 0.8,
+    "aliases": [
+      "Charles University",
+      "Charles University Prague"
     ]
   },
   {
@@ -503,22 +1004,34 @@
     ]
   },
   {
+    "name": "City University of Hong Kong",
+    "score": 0.8,
+    "aliases": [
+      "City University of Hong Kong",
+      "香港城市大学",
+      "CityUHK",
+      "CityU Hong Kong"
+    ]
+  },
+  {
+    "name": "Clone Robotics",
+    "score": 0.8,
+    "aliases": [
+      "Clone Robotics"
+    ]
+  },
+  {
     "name": "CNRS / LAAS",
     "score": 0.8,
     "aliases": [
       "CNRS / LAAS",
       "CNRS",
       "LAAS-CNRS",
-      "LAAS CNRS"
-    ]
-  },
-  {
-    "name": "Columbia University",
-    "score": 0.8,
-    "aliases": [
-      "Columbia University",
-      "哥伦比亚大学",
-      "Columbia University（哥伦比亚大学）"
+      "LAAS CNRS",
+      "Laboratoire d'Analyse et d'Architecture des Systèmes",
+      "Université de Toulouse",
+      "Artificial and Natural Intelligence Toulouse Institute",
+      "ANITI"
     ]
   },
   {
@@ -538,14 +1051,30 @@
     ]
   },
   {
-    "name": "Delft University of Technology",
+    "name": "CSIRO",
     "score": 0.8,
     "aliases": [
-      "Delft University of Technology",
-      "TU Delft",
-      "代尔夫特理工大学",
-      "代尔夫特理工",
-      "TU Delft（代尔夫特理工）"
+      "CSIRO",
+      "CSIRO Data61",
+      "Data61"
+    ]
+  },
+  {
+    "name": "Czech Technical University in Prague",
+    "score": 0.8,
+    "aliases": [
+      "Czech Technical University in Prague",
+      "CTU Prague",
+      "Czech Technical University"
+    ]
+  },
+  {
+    "name": "DexForce / 跨维智能",
+    "score": 0.8,
+    "aliases": [
+      "DexForce / 跨维智能",
+      "DexForce",
+      "跨维智能"
     ]
   },
   {
@@ -553,6 +1082,17 @@
     "score": 0.8,
     "aliases": [
       "Dexterity AI"
+    ]
+  },
+  {
+    "name": "DFKI",
+    "score": 0.8,
+    "aliases": [
+      "DFKI",
+      "German Research Center for Artificial Intelligence",
+      "German Research Center for AI",
+      "Deutsches Forschungszentrum für Künstliche Intelligenz",
+      "Robotics Innovation Center, DFKI"
     ]
   },
   {
@@ -564,21 +1104,35 @@
     ]
   },
   {
-    "name": "EPFL",
+    "name": "Duke University",
     "score": 0.8,
     "aliases": [
-      "EPFL",
-      "École polytechnique fédérale de Lausanne",
-      "洛桑联邦理工学院",
-      "洛桑联邦理工",
-      "EPFL（洛桑联邦理工）"
+      "Duke University",
+      "杜克大学"
+    ]
+  },
+  {
+    "name": "Dyna Robotics",
+    "score": 0.8,
+    "aliases": [
+      "Dyna Robotics"
+    ]
+  },
+  {
+    "name": "Eastern Institute of Technology",
+    "score": 0.8,
+    "aliases": [
+      "Eastern Institute of Technology",
+      "Eastern Institute of Technology, Ningbo",
+      "宁波东方理工大学"
     ]
   },
   {
     "name": "Field AI",
     "score": 0.8,
     "aliases": [
-      "Field AI"
+      "Field AI",
+      "FieldAI"
     ]
   },
   {
@@ -589,7 +1143,8 @@
       "Fourier Robotics",
       "傅利叶智能",
       "Fourier",
-      "傅利叶智能（Fourier）"
+      "傅利叶智能（Fourier）",
+      "傅利叶机器人"
     ]
   },
   {
@@ -618,6 +1173,13 @@
     ]
   },
   {
+    "name": "General Robotics",
+    "score": 0.8,
+    "aliases": [
+      "General Robotics"
+    ]
+  },
+  {
     "name": "Generalist AI",
     "score": 0.8,
     "aliases": [
@@ -625,24 +1187,10 @@
     ]
   },
   {
-    "name": "Georgia Institute of Technology",
+    "name": "Genesis AI",
     "score": 0.8,
     "aliases": [
-      "Georgia Institute of Technology",
-      "Georgia Tech",
-      "佐治亚理工学院",
-      "佐治亚理工",
-      "Georgia Tech（佐治亚理工）"
-    ]
-  },
-  {
-    "name": "German Aerospace Center",
-    "score": 0.8,
-    "aliases": [
-      "German Aerospace Center",
-      "DLR",
-      "German Aerospace Center（DLR）",
-      "Deutsches Zentrum für Luft- und Raumfahrt"
+      "Genesis AI"
     ]
   },
   {
@@ -650,7 +1198,31 @@
     "score": 0.8,
     "aliases": [
       "Harbin Institute of Technology",
-      "哈尔滨工业大学"
+      "哈尔滨工业大学",
+      "Harbin Institute of Technology, Shenzhen",
+      "HIT Shenzhen"
+    ]
+  },
+  {
+    "name": "Harvard University",
+    "score": 0.8,
+    "aliases": [
+      "Harvard University",
+      "哈佛大学",
+      "Harvard SEAS",
+      "Harvard John A. Paulson",
+      "Kempner Institute",
+      "Kempner Institute for the Study of Natural and Artificial Intelligence"
+    ]
+  },
+  {
+    "name": "Honda Research Institute",
+    "score": 0.8,
+    "aliases": [
+      "Honda Research Institute",
+      "Honda Research Institute Japan",
+      "Honda Research Institute Europe",
+      "Honda Research Institute USA"
     ]
   },
   {
@@ -688,6 +1260,22 @@
     ]
   },
   {
+    "name": "Huawei",
+    "score": 0.8,
+    "aliases": [
+      "Huawei",
+      "Huawei Technologies",
+      "Huawei Technologies Ltd.",
+      "Huawei Noah's Ark Lab",
+      "Noah's Ark Lab",
+      "华为",
+      "华为诺亚方舟实验室",
+      "Yinwang Intelligent Technology",
+      "Yingwang Intelligent Technology",
+      "引望智能"
+    ]
+  },
+  {
     "name": "Huazhong University of Science and Technology",
     "score": 0.8,
     "aliases": [
@@ -708,18 +1296,9 @@
   {
     "name": "Humanoid",
     "score": 0.8,
+    "match_mode": "exact",
     "aliases": [
       "Humanoid"
-    ],
-    "match_mode": "exact"
-  },
-  {
-    "name": "IHMC",
-    "score": 0.8,
-    "aliases": [
-      "IHMC",
-      "Institute for Human and Machine Cognition",
-      "Florida Institute for Human and Machine Cognition"
     ]
   },
   {
@@ -765,19 +1344,33 @@
     ]
   },
   {
-    "name": "Intrinsic",
+    "name": "Institute of Science Tokyo",
     "score": 0.8,
     "aliases": [
-      "Intrinsic"
-    ],
-    "match_mode": "exact"
+      "Institute of Science Tokyo",
+      "东京科学大学",
+      "Institute of Science Tokyo（东京科学大学）",
+      "Tokyo Institute of Technology",
+      "Tokyo Tech",
+      "东京工业大学"
+    ]
   },
   {
-    "name": "Italian Institute of Technology",
+    "name": "Intrinsic",
+    "score": 0.8,
+    "match_mode": "exact",
+    "aliases": [
+      "Intrinsic"
+    ]
+  },
+  {
+    "name": "JD Explore Academy",
     "score": 0.8,
     "aliases": [
-      "Italian Institute of Technology",
-      "Italian Institute of Technology（IIT）"
+      "JD Explore Academy",
+      "JD.com",
+      "京东探索研究院",
+      "京东"
     ]
   },
   {
@@ -799,11 +1392,49 @@
     ]
   },
   {
+    "name": "Kinetix AI",
+    "score": 0.8,
+    "aliases": [
+      "Kinetix AI"
+    ]
+  },
+  {
+    "name": "King's College London",
+    "score": 0.8,
+    "aliases": [
+      "King's College London"
+    ]
+  },
+  {
+    "name": "Korea Institute of Machinery & Materials",
+    "score": 0.8,
+    "aliases": [
+      "Korea Institute of Machinery & Materials",
+      "Korea Institute of Machinery and Materials",
+      "KIMM"
+    ]
+  },
+  {
+    "name": "Korea Institute of Science and Technology",
+    "score": 0.8,
+    "aliases": [
+      "Korea Institute of Science and Technology",
+      "KIST"
+    ]
+  },
+  {
     "name": "Korea University",
     "score": 0.8,
     "aliases": [
       "Korea University",
       "高丽大学"
+    ]
+  },
+  {
+    "name": "KRAFTON",
+    "score": 0.8,
+    "aliases": [
+      "KRAFTON"
     ]
   },
   {
@@ -826,17 +1457,18 @@
     ]
   },
   {
-    "name": "Max Planck Institute for Intelligent Systems",
-    "score": 0.8,
-    "aliases": [
-      "Max Planck Institute for Intelligent Systems"
-    ]
-  },
-  {
     "name": "McGill University",
     "score": 0.8,
     "aliases": [
       "McGill University"
+    ]
+  },
+  {
+    "name": "Meituan",
+    "score": 0.8,
+    "aliases": [
+      "Meituan",
+      "美团"
     ]
   },
   {
@@ -847,16 +1479,10 @@
     ]
   },
   {
-    "name": "Meta AI",
+    "name": "Michigan State University",
     "score": 0.8,
     "aliases": [
-      "Meta AI",
-      "Meta Reality Labs",
-      "FAIR, Meta",
-      "Meta Platforms",
-      "Facebook AI Research",
-      "Meta FAIR",
-      "Meta AI（FAIR）"
+      "Michigan State University"
     ]
   },
   {
@@ -865,6 +1491,26 @@
     "aliases": [
       "Microsoft Research",
       "微软研究院"
+    ]
+  },
+  {
+    "name": "Mila",
+    "score": 0.8,
+    "aliases": [
+      "Mila",
+      "Mila - Quebec AI Institute",
+      "Mila - Quebec Artificial Intelligence Institute",
+      "Université de Montréal",
+      "University of Montreal"
+    ]
+  },
+  {
+    "name": "MirrorMe / 镜识科技",
+    "score": 0.8,
+    "aliases": [
+      "MirrorMe / 镜识科技",
+      "MirrorMe",
+      "镜识科技"
     ]
   },
   {
@@ -894,6 +1540,14 @@
     ]
   },
   {
+    "name": "Nankai University",
+    "score": 0.8,
+    "aliases": [
+      "Nankai University",
+      "南开大学"
+    ]
+  },
+  {
     "name": "National Institute of Advanced Industrial Science and Technology",
     "score": 0.8,
     "aliases": [
@@ -901,6 +1555,15 @@
       "AIST",
       "日本产业技术综合研究所",
       "AIST（日本产业技术综合研究所）"
+    ]
+  },
+  {
+    "name": "National Taiwan University",
+    "score": 0.8,
+    "aliases": [
+      "National Taiwan University",
+      "台湾大学",
+      "國立臺灣大學"
     ]
   },
   {
@@ -921,13 +1584,60 @@
     ]
   },
   {
-    "name": "New York University",
+    "name": "Noitom Robotics",
     "score": 0.8,
     "aliases": [
-      "New York University",
-      "NYU",
-      "纽约大学",
-      "New York University（NYU）"
+      "Noitom Robotics",
+      "Noitom",
+      "诺亦腾"
+    ]
+  },
+  {
+    "name": "North Carolina State University",
+    "score": 0.8,
+    "aliases": [
+      "North Carolina State University",
+      "NC State",
+      "NCSU"
+    ]
+  },
+  {
+    "name": "Northeastern University",
+    "score": 0.8,
+    "aliases": [
+      "Northeastern University"
+    ]
+  },
+  {
+    "name": "Northwestern Polytechnical University",
+    "score": 0.8,
+    "aliases": [
+      "Northwestern Polytechnical University",
+      "西北工业大学",
+      "Northwest Polytechnical University",
+      "NWPU"
+    ]
+  },
+  {
+    "name": "Northwestern University",
+    "score": 0.8,
+    "aliases": [
+      "Northwestern University"
+    ]
+  },
+  {
+    "name": "OPPO Research Institute",
+    "score": 0.8,
+    "aliases": [
+      "OPPO Research Institute",
+      "OPPO"
+    ]
+  },
+  {
+    "name": "Oregon State University",
+    "score": 0.8,
+    "aliases": [
+      "Oregon State University"
     ]
   },
   {
@@ -947,6 +1657,31 @@
     ]
   },
   {
+    "name": "Pennsylvania State University",
+    "score": 0.8,
+    "aliases": [
+      "Pennsylvania State University",
+      "Penn State",
+      "The Pennsylvania State University"
+    ]
+  },
+  {
+    "name": "Phybot Technology",
+    "score": 0.8,
+    "aliases": [
+      "Phybot Technology",
+      "Phybot"
+    ]
+  },
+  {
+    "name": "PNDbotics",
+    "score": 0.8,
+    "aliases": [
+      "PNDbotics",
+      "PND Robotics"
+    ]
+  },
+  {
     "name": "Politecnico di Milano",
     "score": 0.8,
     "aliases": [
@@ -960,6 +1695,15 @@
     "score": 0.8,
     "aliases": [
       "Pollen Robotics"
+    ]
+  },
+  {
+    "name": "Polytechnic University of Catalonia",
+    "score": 0.8,
+    "aliases": [
+      "Polytechnic University of Catalonia",
+      "Universitat Politècnica de Catalunya",
+      "Institut de Robòtica i Informàtica Industrial"
     ]
   },
   {
@@ -978,6 +1722,21 @@
       "Princeton University",
       "普林斯顿大学",
       "Princeton University（普林斯顿大学）"
+    ]
+  },
+  {
+    "name": "Purdue University",
+    "score": 0.8,
+    "aliases": [
+      "Purdue University"
+    ]
+  },
+  {
+    "name": "Qualcomm AI Research",
+    "score": 0.8,
+    "aliases": [
+      "Qualcomm AI Research",
+      "Qualcomm"
     ]
   },
   {
@@ -1005,6 +1764,13 @@
     ]
   },
   {
+    "name": "Rice University",
+    "score": 0.8,
+    "aliases": [
+      "Rice University"
+    ]
+  },
+  {
     "name": "RIKEN",
     "score": 0.8,
     "aliases": [
@@ -1015,12 +1781,37 @@
     ]
   },
   {
+    "name": "RoboParty Lab",
+    "score": 0.8,
+    "aliases": [
+      "RoboParty Lab",
+      "RoboParty"
+    ]
+  },
+  {
+    "name": "Robotics Institute Germany",
+    "score": 0.8,
+    "aliases": [
+      "Robotics Institute Germany",
+      "Robotics Institute Germany (RIG)"
+    ]
+  },
+  {
     "name": "RWTH Aachen University",
     "score": 0.8,
     "aliases": [
       "RWTH Aachen University",
       "亚琛工大",
       "RWTH Aachen University（亚琛工大）"
+    ]
+  },
+  {
+    "name": "Samsung Research",
+    "score": 0.8,
+    "aliases": [
+      "Samsung Research",
+      "Samsung Electronics",
+      "Samsung AI Center"
     ]
   },
   {
@@ -1040,6 +1831,14 @@
     ]
   },
   {
+    "name": "Scuola Superiore Sant'Anna",
+    "score": 0.8,
+    "aliases": [
+      "Scuola Superiore Sant'Anna",
+      "Sant'Anna School of Advanced Studies"
+    ]
+  },
+  {
     "name": "Seoul National University",
     "score": 0.8,
     "aliases": [
@@ -1056,6 +1855,23 @@
     ]
   },
   {
+    "name": "Shanghai Innovation Institute",
+    "score": 0.8,
+    "aliases": [
+      "Shanghai Innovation Institute",
+      "上海创智学院"
+    ]
+  },
+  {
+    "name": "ShanghaiTech University",
+    "score": 0.8,
+    "aliases": [
+      "ShanghaiTech University",
+      "上海科技大学",
+      "ShanghaiTech"
+    ]
+  },
+  {
     "name": "Shenyang Institute of Automation, Chinese Academy of Sciences",
     "score": 0.8,
     "aliases": [
@@ -1064,6 +1880,16 @@
       "Shenyang Institute of Automation Chinese Academy of Sciences",
       "Shenyang Institute of Automation",
       "中科院沈阳自动化所"
+    ]
+  },
+  {
+    "name": "Shenzhen Institute of Artificial Intelligence and Robotics for Society",
+    "score": 0.8,
+    "aliases": [
+      "Shenzhen Institute of Artificial Intelligence and Robotics for Society",
+      "The Shenzhen Institute of Artificial Intelligence and Robotics for Society",
+      "AIRS, CUHK-Shenzhen",
+      "深圳市人工智能与机器人研究院"
     ]
   },
   {
@@ -1079,12 +1905,49 @@
     ]
   },
   {
+    "name": "Shenzhen University of Advanced Technology",
+    "score": 0.8,
+    "aliases": [
+      "Shenzhen University of Advanced Technology",
+      "SUAT",
+      "深圳理工大学"
+    ]
+  },
+  {
     "name": "Singapore University of Technology and Design",
     "score": 0.8,
     "aliases": [
       "Singapore University of Technology and Design",
       "SUTD",
       "Singapore University of Technology and Design（SUTD）"
+    ]
+  },
+  {
+    "name": "Sony AI",
+    "score": 0.8,
+    "aliases": [
+      "Sony AI",
+      "Sony Group Corporation",
+      "Sony Research",
+      "Sony Corporation"
+    ]
+  },
+  {
+    "name": "Sorbonne University",
+    "score": 0.8,
+    "aliases": [
+      "Sorbonne University",
+      "Sorbonne Université",
+      "ISIR, Sorbonne"
+    ]
+  },
+  {
+    "name": "South China University of Technology",
+    "score": 0.8,
+    "aliases": [
+      "South China University of Technology",
+      "华南理工大学",
+      "SCUT"
     ]
   },
   {
@@ -1112,6 +1975,21 @@
       "Sun Yat-sen University",
       "中山大学",
       "Sun Yat Sen University"
+    ]
+  },
+  {
+    "name": "Sunday Robotics",
+    "score": 0.8,
+    "aliases": [
+      "Sunday Robotics"
+    ]
+  },
+  {
+    "name": "Sungkyunkwan University",
+    "score": 0.8,
+    "aliases": [
+      "Sungkyunkwan University",
+      "SKKU"
     ]
   },
   {
@@ -1166,30 +2044,32 @@
     ]
   },
   {
-    "name": "Toyota Research Institute",
+    "name": "TU Berlin",
     "score": 0.8,
     "aliases": [
-      "Toyota Research Institute",
-      "TRI",
-      "Toyota Research Institute（TRI）"
+      "TU Berlin",
+      "柏林工业大学",
+      "TU Berlin（柏林工业大学）",
+      "Technische Universität Berlin",
+      "Technical University of Berlin"
     ]
   },
   {
-    "name": "TU Darmstadt",
+    "name": "TU Wien",
     "score": 0.8,
     "aliases": [
-      "TU Darmstadt",
-      "达姆施塔特工业大学",
-      "TU Darmstadt（达姆施塔特工业大学）"
+      "TU Wien",
+      "Vienna University of Technology",
+      "Technische Universität Wien",
+      "维也纳工业大学"
     ]
   },
   {
-    "name": "Université Paris-Saclay",
+    "name": "Ulsan National Institute of Science and Technology",
     "score": 0.8,
     "aliases": [
-      "Université Paris-Saclay",
-      "巴黎萨克雷大学",
-      "Université Paris-Saclay（巴黎萨克雷大学）"
+      "Ulsan National Institute of Science and Technology",
+      "UNIST"
     ]
   },
   {
@@ -1199,6 +2079,15 @@
       "University College London",
       "UCL",
       "University College London（UCL）"
+    ]
+  },
+  {
+    "name": "University of Alberta",
+    "score": 0.8,
+    "aliases": [
+      "University of Alberta",
+      "Alberta Machine Intelligence Institute",
+      "Amii"
     ]
   },
   {
@@ -1229,15 +2118,48 @@
     ]
   },
   {
-    "name": "University of California, San Diego",
+    "name": "University of California, Davis",
     "score": 0.8,
     "aliases": [
-      "University of California, San Diego",
-      "University of California San Diego",
-      "UC San Diego",
-      "UCSD",
-      "加州大学圣迭戈分校",
-      "UC San Diego（UCSD）"
+      "University of California, Davis",
+      "UC Davis"
+    ]
+  },
+  {
+    "name": "University of California, Irvine",
+    "score": 0.8,
+    "aliases": [
+      "University of California, Irvine",
+      "UC Irvine"
+    ]
+  },
+  {
+    "name": "University of California, Los Angeles",
+    "score": 0.8,
+    "aliases": [
+      "University of California, Los Angeles",
+      "University of California Los Angeles",
+      "UCLA",
+      "加州大学洛杉矶分校",
+      "RoMeLa"
+    ]
+  },
+  {
+    "name": "University of California, Santa Barbara",
+    "score": 0.8,
+    "aliases": [
+      "University of California, Santa Barbara",
+      "UC Santa Barbara",
+      "UCSB"
+    ]
+  },
+  {
+    "name": "University of California, Santa Cruz",
+    "score": 0.8,
+    "aliases": [
+      "University of California, Santa Cruz",
+      "UC Santa Cruz",
+      "UCSC"
     ]
   },
   {
@@ -1250,12 +2172,27 @@
     ]
   },
   {
+    "name": "University of Colorado Boulder",
+    "score": 0.8,
+    "aliases": [
+      "University of Colorado Boulder",
+      "CU Boulder"
+    ]
+  },
+  {
     "name": "University of Edinburgh",
     "score": 0.8,
     "aliases": [
       "University of Edinburgh",
       "爱丁堡大学",
       "University of Edinburgh（爱丁堡大学）"
+    ]
+  },
+  {
+    "name": "University of Florida",
+    "score": 0.8,
+    "aliases": [
+      "University of Florida"
     ]
   },
   {
@@ -1268,13 +2205,20 @@
     ]
   },
   {
-    "name": "University of Hong Kong",
+    "name": "University of Glasgow",
     "score": 0.8,
     "aliases": [
-      "University of Hong Kong",
-      "香港大学",
-      "HKU",
-      "香港大学（HKU）"
+      "University of Glasgow",
+      "格拉斯哥大学"
+    ]
+  },
+  {
+    "name": "University of Hamburg",
+    "score": 0.8,
+    "aliases": [
+      "University of Hamburg",
+      "Universität Hamburg",
+      "TAMS, University of Hamburg"
     ]
   },
   {
@@ -1286,6 +2230,22 @@
       "UIUC",
       "伊利诺伊大学厄巴纳香槟分校",
       "University of Illinois Urbana-Champaign（UIUC）"
+    ]
+  },
+  {
+    "name": "University of Leeds",
+    "score": 0.8,
+    "aliases": [
+      "University of Leeds",
+      "利兹大学"
+    ]
+  },
+  {
+    "name": "University of Manchester",
+    "score": 0.8,
+    "aliases": [
+      "University of Manchester",
+      "曼彻斯特大学"
     ]
   },
   {
@@ -1307,12 +2267,19 @@
     ]
   },
   {
-    "name": "University of Michigan",
+    "name": "University of Melbourne",
     "score": 0.8,
     "aliases": [
-      "University of Michigan",
-      "密歇根大学",
-      "University of Michigan（密歇根大学）"
+      "University of Melbourne",
+      "The University of Melbourne",
+      "墨尔本大学"
+    ]
+  },
+  {
+    "name": "University of Minnesota",
+    "score": 0.8,
+    "aliases": [
+      "University of Minnesota"
     ]
   },
   {
@@ -1327,6 +2294,23 @@
     ]
   },
   {
+    "name": "University of North Carolina at Chapel Hill",
+    "score": 0.8,
+    "aliases": [
+      "University of North Carolina at Chapel Hill",
+      "UNC Chapel Hill",
+      "University of North Carolina - Chapel Hill"
+    ]
+  },
+  {
+    "name": "University of Notre Dame",
+    "score": 0.8,
+    "aliases": [
+      "University of Notre Dame",
+      "Notre Dame"
+    ]
+  },
+  {
     "name": "University of Oxford",
     "score": 0.8,
     "aliases": [
@@ -1336,13 +2320,24 @@
     ]
   },
   {
-    "name": "University of Pennsylvania",
+    "name": "University of Pisa",
     "score": 0.8,
     "aliases": [
-      "University of Pennsylvania",
-      "UPenn",
-      "宾夕法尼亚大学",
-      "University of Pennsylvania（宾夕法尼亚大学）"
+      "University of Pisa",
+      "Università di Pisa",
+      "Centro di Ricerca \"Enrico Piaggio\"",
+      "Centro di Ricerca “Enrico Piaggio”",
+      "Enrico Piaggio",
+      "比萨大学"
+    ]
+  },
+  {
+    "name": "University of Science and Technology Beijing",
+    "score": 0.8,
+    "aliases": [
+      "University of Science and Technology Beijing",
+      "北京科技大学",
+      "USTB"
     ]
   },
   {
@@ -1355,12 +2350,37 @@
     ]
   },
   {
+    "name": "University of Sheffield",
+    "score": 0.8,
+    "aliases": [
+      "University of Sheffield",
+      "谢菲尔德大学"
+    ]
+  },
+  {
+    "name": "University of Southampton",
+    "score": 0.8,
+    "aliases": [
+      "University of Southampton"
+    ]
+  },
+  {
     "name": "University of Southern California",
     "score": 0.8,
     "aliases": [
       "University of Southern California",
       "USC",
       "University of Southern California（USC）"
+    ]
+  },
+  {
+    "name": "University of Stuttgart",
+    "score": 0.8,
+    "aliases": [
+      "University of Stuttgart",
+      "斯图加特大学",
+      "University of Stuttgart（斯图加特大学）",
+      "Universität Stuttgart"
     ]
   },
   {
@@ -1373,22 +2393,11 @@
     ]
   },
   {
-    "name": "University of Texas at Austin",
+    "name": "University of Texas at Dallas",
     "score": 0.8,
     "aliases": [
-      "University of Texas at Austin",
-      "UT Austin",
-      "德克萨斯大学奥斯汀分校",
-      "University of Texas at Austin（UT Austin）"
-    ]
-  },
-  {
-    "name": "University of Tokyo",
-    "score": 0.8,
-    "aliases": [
-      "University of Tokyo",
-      "东京大学",
-      "University of Tokyo（东京大学）"
+      "University of Texas at Dallas",
+      "UT Dallas"
     ]
   },
   {
@@ -1401,12 +2410,18 @@
     ]
   },
   {
-    "name": "University of Washington",
+    "name": "University of Twente",
     "score": 0.8,
     "aliases": [
-      "University of Washington",
-      "华盛顿大学",
-      "University of Washington（华盛顿大学）"
+      "University of Twente",
+      "特文特大学"
+    ]
+  },
+  {
+    "name": "University of Utah",
+    "score": 0.8,
+    "aliases": [
+      "University of Utah"
     ]
   },
   {
@@ -1414,6 +2429,58 @@
     "score": 0.8,
     "aliases": [
       "University of Waterloo"
+    ]
+  },
+  {
+    "name": "University of Wisconsin-Madison",
+    "score": 0.8,
+    "aliases": [
+      "University of Wisconsin-Madison",
+      "University of Wisconsin, Madison",
+      "UW-Madison"
+    ]
+  },
+  {
+    "name": "University of Zurich",
+    "score": 0.8,
+    "aliases": [
+      "University of Zurich",
+      "Universität Zürich",
+      "UZH",
+      "苏黎世大学"
+    ]
+  },
+  {
+    "name": "Université Paris-Saclay",
+    "score": 0.8,
+    "aliases": [
+      "Université Paris-Saclay",
+      "巴黎萨克雷大学",
+      "Université Paris-Saclay（巴黎萨克雷大学）"
+    ]
+  },
+  {
+    "name": "Vector Institute",
+    "score": 0.8,
+    "aliases": [
+      "Vector Institute",
+      "Vector Institute for Artificial Intelligence"
+    ]
+  },
+  {
+    "name": "VinMotion",
+    "score": 0.8,
+    "aliases": [
+      "VinMotion",
+      "VinDynamics"
+    ]
+  },
+  {
+    "name": "Virginia Tech",
+    "score": 0.8,
+    "aliases": [
+      "Virginia Tech",
+      "Virginia Polytechnic Institute and State University"
     ]
   },
   {
@@ -1434,12 +2501,82 @@
     ]
   },
   {
+    "name": "Worcester Polytechnic Institute",
+    "score": 0.8,
+    "aliases": [
+      "Worcester Polytechnic Institute",
+      "WPI"
+    ]
+  },
+  {
+    "name": "World Labs",
+    "score": 0.8,
+    "aliases": [
+      "World Labs"
+    ]
+  },
+  {
+    "name": "Woven by Toyota",
+    "score": 0.8,
+    "aliases": [
+      "Woven by Toyota",
+      "Toyota Motor Corporation"
+    ]
+  },
+  {
     "name": "Xi'an Jiaotong University",
     "score": 0.8,
     "aliases": [
       "Xi'an Jiaotong University",
       "Xi’an Jiaotong University",
-      "西安交通大学"
+      "西安交通大学",
+      "XJTU"
+    ]
+  },
+  {
+    "name": "Xiamen University",
+    "score": 0.8,
+    "aliases": [
+      "Xiamen University",
+      "厦门大学"
+    ]
+  },
+  {
+    "name": "Xiaomi Robotics",
+    "score": 0.8,
+    "aliases": [
+      "Xiaomi Robotics",
+      "Xiaomi",
+      "Xiaomi Robotics Lab",
+      "小米",
+      "小米机器人"
+    ]
+  },
+  {
+    "name": "Xidian University",
+    "score": 0.8,
+    "aliases": [
+      "Xidian University",
+      "西安电子科技大学",
+      "Xi'an University of Electronic Science and Technology"
+    ]
+  },
+  {
+    "name": "Yale University",
+    "score": 0.8,
+    "aliases": [
+      "Yale University",
+      "耶鲁大学"
+    ]
+  },
+  {
+    "name": "Zhongguancun Academy",
+    "score": 0.8,
+    "aliases": [
+      "Zhongguancun Academy",
+      "Beijing Zhongguancun Academy",
+      "中关村学院",
+      "北京中关村学院"
     ]
   },
   {
@@ -1448,7 +2585,9 @@
     "aliases": [
       "乐聚机器人",
       "Leju",
-      "乐聚机器人（Leju）"
+      "乐聚机器人（Leju）",
+      "Leju Robotics",
+      "Leju Robot"
     ]
   },
   {
@@ -1457,7 +2596,9 @@
     "aliases": [
       "云深处科技",
       "DEEP Robotics",
-      "云深处科技（DEEP Robotics）"
+      "云深处科技（DEEP Robotics）",
+      "DeepRobotics",
+      "Deep Robotics"
     ]
   },
   {
@@ -1466,7 +2607,8 @@
     "aliases": [
       "众擎机器人",
       "EngineAI",
-      "众擎机器人（EngineAI）"
+      "众擎机器人（EngineAI）",
+      "EngineAI Robotics"
     ]
   },
   {
@@ -1508,7 +2650,11 @@
     "score": 0.8,
     "aliases": [
       "国家地方共建人形机器人创新中心（上海）",
-      "国家地方共建人形机器人创新中心"
+      "国家地方共建人形机器人创新中心",
+      "Humanoid Robot (Shanghai) Co., Ltd.",
+      "National and Local Co-Built Humanoid Robotics Innovation Center",
+      "National and Local Co-built Humanoid Robot Innovation Center",
+      "OpenLoong"
     ]
   },
   {
@@ -1518,6 +2664,18 @@
       "它石智航",
       "TARS",
       "它石智航（TARS）"
+    ]
+  },
+  {
+    "name": "小鹏机器人",
+    "score": 0.8,
+    "aliases": [
+      "小鹏机器人",
+      "XPENG Robotics",
+      "小鹏机器人（XPENG Robotics）",
+      "XPeng Robotics",
+      "XPENG",
+      "小鹏汽车"
     ]
   },
   {
@@ -1544,7 +2702,8 @@
     "aliases": [
       "松延动力",
       "Noetix",
-      "松延动力（Noetix）"
+      "松延动力（Noetix）",
+      "Noetix Robotics"
     ]
   },
   {
@@ -1560,7 +2719,9 @@
     "name": "浙江人形机器人创新中心",
     "score": 0.8,
     "aliases": [
-      "浙江人形机器人创新中心"
+      "浙江人形机器人创新中心",
+      "Zhejiang Humanoid Robot Innovation Center",
+      "Zhejiang Humanoid Robotics Innovation Center"
     ]
   },
   {
@@ -1582,22 +2743,22 @@
     ]
   },
   {
-    "name": "A*STAR",
-    "score": 0.6,
+    "name": "魔法原子",
+    "score": 0.8,
     "aliases": [
-      "A*STAR",
-      "Agency for Science, Technology and Research",
-      "Agency for Science Technology and Research",
-      "新加坡科技研究局"
+      "魔法原子",
+      "MagicLab",
+      "魔法原子（MagicLab）",
+      "Magiclab Robotics",
+      "MagicLab Robotics"
     ]
   },
   {
-    "name": "Aalto University",
+    "name": "Beijing Jiaotong University",
     "score": 0.6,
     "aliases": [
-      "Aalto University",
-      "阿尔托大学",
-      "Aalto University（阿尔托大学）"
+      "Beijing Jiaotong University",
+      "北京交通大学"
     ]
   },
   {
@@ -1607,15 +2768,6 @@
       "Beijing University of Posts and Telecommunications",
       "北京邮电大学",
       "BUPT"
-    ]
-  },
-  {
-    "name": "City University of Hong Kong",
-    "score": 0.6,
-    "aliases": [
-      "City University of Hong Kong",
-      "香港城市大学",
-      "CityUHK"
     ]
   },
   {
@@ -1635,13 +2787,6 @@
     ]
   },
   {
-    "name": "Dyna Robotics",
-    "score": 0.6,
-    "aliases": [
-      "Dyna Robotics"
-    ]
-  },
-  {
     "name": "Eindhoven University of Technology",
     "score": 0.6,
     "aliases": [
@@ -1658,10 +2803,10 @@
   {
     "name": "Flexion",
     "score": 0.6,
+    "match_mode": "exact",
     "aliases": [
       "Flexion"
-    ],
-    "match_mode": "exact"
+    ]
   },
   {
     "name": "Generative Bionics",
@@ -1671,27 +2816,12 @@
     ]
   },
   {
-    "name": "Genesis AI",
-    "score": 0.6,
-    "aliases": [
-      "Genesis AI"
-    ]
-  },
-  {
     "name": "Hanyang University",
     "score": 0.6,
     "aliases": [
       "Hanyang University",
       "汉阳大学",
       "Hanyang University（汉阳大学）"
-    ]
-  },
-  {
-    "name": "Harvard University",
-    "score": 0.6,
-    "aliases": [
-      "Harvard University",
-      "哈佛大学"
     ]
   },
   {
@@ -1718,6 +2848,14 @@
     ]
   },
   {
+    "name": "Indian Institute of Technology Kharagpur",
+    "score": 0.6,
+    "aliases": [
+      "Indian Institute of Technology Kharagpur",
+      "IIT Kharagpur"
+    ]
+  },
+  {
     "name": "Institute of Computing Technology, Chinese Academy of Sciences",
     "score": 0.6,
     "aliases": [
@@ -1736,15 +2874,6 @@
       "ICT,CAS",
       "Institute of Computing Technology,CAS",
       "Institute of Computing Technology(CAS)"
-    ]
-  },
-  {
-    "name": "Institute of Science Tokyo",
-    "score": 0.6,
-    "aliases": [
-      "Institute of Science Tokyo",
-      "东京科学大学",
-      "Institute of Science Tokyo（东京科学大学）"
     ]
   },
   {
@@ -1767,10 +2896,19 @@
     ]
   },
   {
-    "name": "King's College London",
+    "name": "International Institute of Information Technology, Hyderabad",
     "score": 0.6,
     "aliases": [
-      "King's College London"
+      "International Institute of Information Technology, Hyderabad",
+      "IIIT Hyderabad"
+    ]
+  },
+  {
+    "name": "Japan Advanced Institute of Science and Technology",
+    "score": 0.6,
+    "aliases": [
+      "Japan Advanced Institute of Science and Technology",
+      "JAIST"
     ]
   },
   {
@@ -1790,13 +2928,6 @@
     ]
   },
   {
-    "name": "Northeastern University",
-    "score": 0.6,
-    "aliases": [
-      "Northeastern University"
-    ]
-  },
-  {
     "name": "Northeastern University (China)",
     "score": 0.6,
     "aliases": [
@@ -1804,21 +2935,6 @@
       "Northeastern University, China",
       "Northeastern University, Shenyang",
       "东北大学"
-    ]
-  },
-  {
-    "name": "Northwestern Polytechnical University",
-    "score": 0.6,
-    "aliases": [
-      "Northwestern Polytechnical University",
-      "西北工业大学"
-    ]
-  },
-  {
-    "name": "Northwestern University",
-    "score": 0.6,
-    "aliases": [
-      "Northwestern University"
     ]
   },
   {
@@ -1839,10 +2955,10 @@
     ]
   },
   {
-    "name": "Purdue University",
+    "name": "Ritsumeikan University",
     "score": 0.6,
     "aliases": [
-      "Purdue University"
+      "Ritsumeikan University"
     ]
   },
   {
@@ -1861,26 +2977,11 @@
     ]
   },
   {
-    "name": "ShanghaiTech University",
-    "score": 0.6,
-    "aliases": [
-      "ShanghaiTech University",
-      "上海科技大学"
-    ]
-  },
-  {
     "name": "Shenzhen University",
     "score": 0.6,
     "aliases": [
       "Shenzhen University",
       "深圳大学"
-    ]
-  },
-  {
-    "name": "Sunday Robotics",
-    "score": 0.6,
-    "aliases": [
-      "Sunday Robotics"
     ]
   },
   {
@@ -1899,36 +3000,11 @@
     ]
   },
   {
-    "name": "TU Berlin",
-    "score": 0.6,
-    "aliases": [
-      "TU Berlin",
-      "柏林工业大学",
-      "TU Berlin（柏林工业大学）"
-    ]
-  },
-  {
     "name": "ugo",
     "score": 0.6,
+    "match_mode": "exact",
     "aliases": [
       "ugo"
-    ],
-    "match_mode": "exact"
-  },
-  {
-    "name": "Université Grenoble Alpes",
-    "score": 0.6,
-    "aliases": [
-      "Université Grenoble Alpes",
-      "格勒诺布尔-阿尔卑斯大学",
-      "Université Grenoble Alpes（格勒诺布尔-阿尔卑斯大学）"
-    ]
-  },
-  {
-    "name": "University of Alberta",
-    "score": 0.6,
-    "aliases": [
-      "University of Alberta"
     ]
   },
   {
@@ -1941,29 +3017,20 @@
     ]
   },
   {
-    "name": "University of California, Los Angeles",
-    "score": 0.6,
-    "aliases": [
-      "University of California, Los Angeles",
-      "University of California Los Angeles",
-      "UCLA",
-      "加州大学洛杉矶分校"
-    ]
-  },
-  {
-    "name": "University of Colorado Boulder",
-    "score": 0.6,
-    "aliases": [
-      "University of Colorado Boulder"
-    ]
-  },
-  {
     "name": "University of Electronic Science and Technology of China",
     "score": 0.6,
     "aliases": [
       "University of Electronic Science and Technology of China",
       "电子科技大学",
       "UESTC"
+    ]
+  },
+  {
+    "name": "University of Macau",
+    "score": 0.6,
+    "aliases": [
+      "University of Macau",
+      "澳门大学"
     ]
   },
   {
@@ -1976,12 +3043,12 @@
     ]
   },
   {
-    "name": "University of Stuttgart",
+    "name": "Université Grenoble Alpes",
     "score": 0.6,
     "aliases": [
-      "University of Stuttgart",
-      "斯图加特大学",
-      "University of Stuttgart（斯图加特大学）"
+      "Université Grenoble Alpes",
+      "格勒诺布尔-阿尔卑斯大学",
+      "Université Grenoble Alpes（格勒诺布尔-阿尔卑斯大学）"
     ]
   },
   {
@@ -1996,13 +3063,6 @@
     "score": 0.6,
     "aliases": [
       "Weave Robotics"
-    ]
-  },
-  {
-    "name": "World Labs",
-    "score": 0.6,
-    "aliases": [
-      "World Labs"
     ]
   },
   {
@@ -2036,15 +3096,6 @@
       "奇瑞墨甲机器人",
       "AiMOGA",
       "奇瑞墨甲机器人（AiMOGA）"
-    ]
-  },
-  {
-    "name": "小鹏机器人",
-    "score": 0.6,
-    "aliases": [
-      "小鹏机器人",
-      "XPENG Robotics",
-      "小鹏机器人（XPENG Robotics）"
     ]
   },
   {
@@ -2093,15 +3144,6 @@
       "越疆机器人",
       "DOBOT",
       "越疆机器人（DOBOT）"
-    ]
-  },
-  {
-    "name": "魔法原子",
-    "score": 0.6,
-    "aliases": [
-      "魔法原子",
-      "MagicLab",
-      "魔法原子（MagicLab）"
     ]
   }
 ]

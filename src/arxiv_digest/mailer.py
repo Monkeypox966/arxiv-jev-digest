@@ -25,7 +25,7 @@ class DeliveryNotAccepted(ServiceError):
     """The SMTP server explicitly rejected this single-recipient message."""
 
 
-def send_prepared(store, delivery, mailer, message, *, outbox_hook=None):
+def send_prepared(store, delivery, mailer, message, *, outbox_hook=None, now=None):
     """Persist safe preparation, then uncertain intent, before permitting SMTP DATA."""
     try:
         if outbox_hook:
@@ -45,7 +45,7 @@ def send_prepared(store, delivery, mailer, message, *, outbox_hook=None):
         persist_safe_cleanup(outbox_hook)
         raise
     # Other exceptions leave pending intact: the server may have accepted DATA.
-    store.resolve(delivery, "sent")
+    store.resolve(delivery, "sent", now=now)
 
 
 def build_message(
