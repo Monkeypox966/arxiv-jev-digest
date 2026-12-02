@@ -467,6 +467,29 @@
         "zhejiang university",
         "zju"
       ]
+    },
+    {
+      "institution": "University of Wisconsin--Madison",
+      "canonical_name": "University of Wisconsin-Madison",
+      "score": 0.8,
+      "status": "rule",
+      "confidence": 1.0,
+      "reason": "机构登记归一化后命中人工偏好名单。",
+      "sources": [
+        "https://ror.org/01y2jtd41"
+      ],
+      "identity_sources": [
+        "https://ror.org/01y2jtd41"
+      ],
+      "identity_evidence": [],
+      "evidence": [],
+      "assessed_on": "2026-12-02T20:51:28.330535+08:00",
+      "deferred": false,
+      "scope": "427bcc735ad0a1a7b53197a120c3148aa93de2add9b5431ad3b923de733fbcef",
+      "aliases": [
+        "university of wisconsin--madison",
+        "university of wisconsin-madison"
+      ]
     }
   ]
 }
