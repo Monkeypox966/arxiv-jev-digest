@@ -482,6 +482,93 @@ def _fetch_oai_list_records(
     raise ServiceError("arXiv OAI-PMH: ListRecords exceeded pagination safety limit")
 
 
+def _fetch_oai_list_structured_authors(
+    settings: ArxivSettings,
+    client: httpx.Client,
+    limiter: RateLimiter,
+    *,
+    category: str,
+    since_date: str,
+    until_date: str | None = None,
+) -> dict[str, list[str]]:
+    authors: dict[str, list[str]] = {}
+    params: dict[str, str] = {
+        "verb": "ListRecords",
+        "metadataPrefix": "arXiv",
+        "set": oai_set_spec(category),
+        "from": since_date,
+    }
+    if until_date:
+        params["until"] = until_date
+    for _ in range(MAX_OAI_PAGES):
+        response = request(
+            client,
+            "GET",
+            "https://oaipmh.arxiv.org/oai",
+            service="arXiv OAI-PMH",
+            limiter=limiter,
+            attempts=2,
+            params=params,
+        )
+        authors.update(parse_oai_structured_authors(response.text))
+        root = xml_root(response.text)
+        token_el = root.find("oai:ListRecords/oai:resumptionToken", NS)
+        token = (token_el.text or "").strip() if token_el is not None else ""
+        if not token:
+            return authors
+        params = {"verb": "ListRecords", "resumptionToken": token}
+    return authors
+
+
+def _fetch_api_via_oai(
+    settings: ArxivSettings,
+    client: httpx.Client,
+    limiter: RateLimiter,
+    *,
+    start_time: datetime,
+    end_time: datetime,
+) -> list[Paper]:
+    since_date = (start_time - timedelta(days=1)).date().isoformat()
+    papers: dict[str, Paper] = {}
+    for category in settings.categories:
+        try:
+            structured_authors = _fetch_oai_list_structured_authors(
+                settings, client, limiter, category=category, since_date=since_date
+            )
+        except ServiceError:
+            structured_authors = {}
+        records = _fetch_oai_list_records(
+            settings,
+            client,
+            limiter,
+            category=category,
+            since_date=since_date,
+            html_authors=structured_authors,
+        )
+        for paper in records.values():
+            try:
+                published = datetime.fromisoformat(paper.published.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if published.tzinfo is None:
+                published = published.replace(tzinfo=UTC)
+            if not (start_time <= published.astimezone(UTC) <= end_time):
+                continue
+            if not settings.include_cross_lists and not any(
+                category_matches(paper.categories[0], cat) for cat in settings.categories
+            ):
+                continue
+            papers[paper.id] = paper
+    if len(papers) > settings.max_candidates:
+        raise ServiceError(
+            f"arXiv: {len(papers)} candidates exceeds max_candidates={settings.max_candidates}; "
+            "narrow categories/window or raise the limit"
+        )
+    ordered = sorted(papers.values(), key=lambda p: (p.published, p.id))
+    LOG.info("Resolved %d papers in window via official arXiv OAI-PMH fallback", len(ordered))
+    return ordered
+
+
 def _fetch_oai_get_record(
     settings: ArxivSettings,
     client: httpx.Client,
@@ -1058,21 +1145,35 @@ def fetch_papers(
     expected_total = None
     seen_ids: set[str] = set()
     while True:
-        response = request(
-            client,
-            "GET",
-            "https://export.arxiv.org/api/query",
-            service="arXiv API",
-            limiter=limiter,
-            attempts=settings.attempts,
-            params={
-                "search_query": query,
-                "start": offset,
-                "max_results": settings.page_size,
-                "sortBy": "submittedDate",
-                "sortOrder": "ascending",
-            },
-        )
+        try:
+            response = request(
+                client,
+                "GET",
+                "https://export.arxiv.org/api/query",
+                service="arXiv API",
+                limiter=limiter,
+                attempts=settings.attempts,
+                params={
+                    "search_query": query,
+                    "start": offset,
+                    "max_results": settings.page_size,
+                    "sortBy": "submittedDate",
+                    "sortOrder": "ascending",
+                },
+            )
+        except ServiceError as exc:
+            if not is_arxiv_api_outage(exc):
+                raise
+            LOG.warning(
+                "arXiv API unavailable (%s); falling back to official OAI-PMH window recovery",
+                exc,
+            )
+            try:
+                return _fetch_api_via_oai(
+                    settings, client, limiter, start_time=start_time, end_time=now
+                )
+            except ServiceError:
+                raise exc from None
         page, total, count = parse_atom(response.text)
         if total > settings.max_candidates:
             raise ServiceError(

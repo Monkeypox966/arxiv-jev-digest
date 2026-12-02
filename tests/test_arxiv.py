@@ -375,3 +375,65 @@ def test_arxiv_api_integrity_errors_never_trigger_oai_fallback(config):
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         with pytest.raises(ServiceError, match="malformed XML"):
             fetch_by_ids(config.arxiv, client, ["2610.00001"])
+
+
+def test_api_window_falls_back_to_oai_pmh_on_403_and_filters_by_published_window(config):
+    from datetime import UTC, datetime
+
+    config.arxiv.source = "api"
+    config.arxiv.categories = ["cs.RO"]
+    config.arxiv.lookback_days = 7
+    now = datetime(2026, 12, 2, 12, 0, tzinfo=UTC)
+
+    def handler(request):
+        if request.url.host == "export.arxiv.org":
+            return httpx.Response(403, text="Forbidden")
+        if request.url.host == "oaipmh.arxiv.org":
+            if request.url.params.get("metadataPrefix") == "arXiv":
+                return httpx.Response(
+                    200,
+                    text=(
+                        '<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+                        "<ListRecords>"
+                        '<record><metadata><arXiv xmlns="http://arxiv.org/OAI/arXiv/">'
+                        "<id>2612.00082</id>"
+                        "<authors><author><keyname>Smith</keyname><forenames>Alice</forenames>"
+                        "</author></authors>"
+                        "</arXiv></metadata></record>"
+                        "</ListRecords></OAI-PMH>"
+                    ),
+                )
+            return httpx.Response(
+                200,
+                text=_oai_raw_xml(
+                    [
+                        (
+                            "2612.00082",
+                            "Compliant Walking",
+                            "Project at https://example.org/walk",
+                            "cs.RO",
+                            [("v1", "Mon, 30 Nov 2026 10:00:00 GMT")],
+                            "Alice Smith",
+                        ),
+                        (
+                            "2406.08946",
+                            "Older Revision",
+                            "Older abstract",
+                            "cs.RO",
+                            [
+                                ("v1", "Thu, 13 Jun 2024 08:00:00 GMT"),
+                                ("v2", "Mon, 30 Nov 2026 11:00:00 GMT"),
+                            ],
+                            "Bob Jones",
+                        ),
+                    ]
+                ),
+            )
+        pytest.fail(f"Unexpected host: {request.url.host}")
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        papers = fetch_papers(config.arxiv, client, now=now)
+    # 2612.00082 (published 2026-11-30) is in window; 2406.08946 (2024-06-13) is filtered out.
+    assert [p.id for p in papers] == ["2612.00082"]
+    assert papers[0].authors == ["Alice Smith"]
+    assert "https://example.org/walk" in papers[0].abstract
