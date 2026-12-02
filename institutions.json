@@ -469,6 +469,56 @@
       ]
     },
     {
+      "institution": "Advanced Telecommunications Research Institute International (ATR)",
+      "canonical_name": "Advanced Telecommunications Research Institute International",
+      "score": 0.8,
+      "status": "assessed",
+      "confidence": 0.8,
+      "reason": "ATR documents substantial, sustained robotics-related research: humanoid/android and cybernetic avatar work (Ishiguro lab, human-robot interaction, cloud network robots), brain-controlled robots, and legged/walking robots such as the 1999 walking sensation device and communication robots Robovie/Robovie-III. These are concrete achievements across multiple pages, evidencing strong documented strength in cs.RO, though the official pages emphasize program descriptions and press releases rather than detailed peer-reviewed robotics output.",
+      "sources": [
+        "https://www.atr.jp",
+        "https://www.atr.jp/topics/press_2003.html",
+        "https://www.atr.jp/research/results.html"
+      ],
+      "identity_sources": [
+        "https://ror.org/01pe1d703"
+      ],
+      "identity_evidence": [],
+      "evidence": [
+        {
+          "source": "https://www.atr.jp",
+          "quote": "ISLでは人とロボットの相互作用原理の解明やCA技術の研究を、石黒浩特別研究所では人間共生型アンドロイドの研究開発を進めています。"
+        },
+        {
+          "source": "https://www.atr.jp",
+          "quote": "脳情報研究（CNS）では、脳活動から心や意図を読み取る脳情報デコーディング技術やBMIを開発するとともに、デコーディッドニューロフィードバックによる治療技術、脳によるロボット制御、意識やクオリアの解明に取り組んでいます。"
+        },
+        {
+          "source": "https://www.atr.jp",
+          "quote": "ロボティクス ヒューマノイド アンドロイド アバター 遠隔存在感 身体拡張 遠隔操作 人型ロボット ロボットとの共生 サイバネティックアバター コネクティビティロボット クラウドネットワークロボット"
+        },
+        {
+          "source": "https://www.atr.jp/topics/press_2003.html",
+          "quote": "1999/09/09 凹凸歩行面を再現可能な歩行感覚提示装置 ---遠隔地の路面状態を感じる歩行感の再現 ---"
+        },
+        {
+          "source": "https://www.atr.jp/topics/press_2003.html",
+          "quote": "2002/03/19 日常活動型コミュニケーション・ロボット「Robovie-III」"
+        },
+        {
+          "source": "https://www.atr.jp/research/results.html",
+          "quote": "2026/10/22 精神科デイケアで24か月　患者の話を聴く「対話ロボット」を実証 〜新設計「目標や楽しみを考える話題」を8割が選択、対話で「元気が出た」状態に〜"
+        }
+      ],
+      "assessed_on": "2026-12-02T21:09:11.079708+08:00",
+      "deferred": false,
+      "scope": "427bcc735ad0a1a7b53197a120c3148aa93de2add9b5431ad3b923de733fbcef",
+      "aliases": [
+        "advanced telecommunications research institute international",
+        "advanced telecommunications research institute international (atr)"
+      ]
+    },
+    {
       "institution": "University of Wisconsin--Madison",
       "canonical_name": "University of Wisconsin-Madison",
       "score": 0.8,
