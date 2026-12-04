@@ -519,6 +519,29 @@
       ]
     },
     {
+      "institution": "Huazhong University of Science & Technology",
+      "canonical_name": "Huazhong University of Science and Technology",
+      "score": 0.8,
+      "status": "rule",
+      "confidence": 1.0,
+      "reason": "机构登记归一化后命中人工偏好名单。",
+      "sources": [
+        "https://ror.org/00p991c53"
+      ],
+      "identity_sources": [
+        "https://ror.org/00p991c53"
+      ],
+      "identity_evidence": [],
+      "evidence": [],
+      "assessed_on": "2026-12-04T14:00:22.083173+08:00",
+      "deferred": false,
+      "scope": "427bcc735ad0a1a7b53197a120c3148aa93de2add9b5431ad3b923de733fbcef",
+      "aliases": [
+        "huazhong university of science & technology",
+        "huazhong university of science and technology"
+      ]
+    },
+    {
       "institution": "University of Wisconsin--Madison",
       "canonical_name": "University of Wisconsin-Madison",
       "score": 0.8,
