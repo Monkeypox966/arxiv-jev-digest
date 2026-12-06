@@ -27,6 +27,7 @@ learn_institutions = true
 assessment_cache_days = 30
 assessment_retry_hours = 168
 assessment_min_confidence = 0.80
+assessment_max_score = 0.80
 assessment_limit_per_run = 20
 assessment_retry_limit_per_run = 25
 ```
@@ -52,7 +53,7 @@ assessment_retry_limit_per_run = 25
 
 名单不穷尽所有优秀机构；尤其“未列入”仅表示当前规则未收录。建议根据实际研究偏好增补，不必照搬分档。
 
-当前名单经 2026-12-02 面向人形机器人方向的系统重构与补全后共 **337 家**（S / A / B 分别为 **70 / 221 / 46 家**），完整条目及别名见[机构名单](institution-list.md)。
+当前名单经 2026-12-07 实测校准与补全后共 **345 家**（S / A / B 分别为 **70 / 228 / 47 家**），完整条目及别名见[机构名单](institution-list.md)。自动评估上限封顶为 A 档（`assessment_max_score = 0.80`），已命中人工 S 档（`1.0`）的论文自动跳过其余合作单位的官网评估。
 
 ## 名单外机构的辅助评估
 

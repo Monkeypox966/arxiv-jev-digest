@@ -11,6 +11,7 @@ from .models import InstitutionAssessment, InstitutionMatch, Paper, PaperDetails
 
 _BROKEN_UMLAUT = re.compile(r"(?<=[A-Za-z])\s*[¨\u00a8]\s*([aouäöü])", re.I)
 _MULTI_HYPHEN = re.compile(r"-{2,}")
+_SPACED_AMP = re.compile(r"\s+&\s+")
 _PUNCT_FOLD = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "–": "-", "—": "-", "−": "-"})
 
 
@@ -18,6 +19,7 @@ def normalize(value: str) -> str:
     text = _BROKEN_UMLAUT.sub(r"\1", value)
     text = unicodedata.normalize("NFKC", text).translate(_PUNCT_FOLD)
     text = _MULTI_HYPHEN.sub("-", text)
+    text = _SPACED_AMP.sub(" and ", text)
     out: list[str] = []
     last_latin = False
     for ch in unicodedata.normalize("NFKD", text):

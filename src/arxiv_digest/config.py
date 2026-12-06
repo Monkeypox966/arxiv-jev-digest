@@ -206,6 +206,7 @@ class RankingSettings(Settings):
     assessment_cache_days: int = Field(default=30, ge=1, le=30)
     assessment_retry_hours: int = Field(default=168, ge=1, le=720)
     assessment_min_confidence: float = Field(default=0.8, ge=0.5, le=1)
+    assessment_max_score: float = Field(default=1.0, ge=0.6, le=1)
     assessment_limit_per_run: int = Field(default=12, ge=1, le=50)
     assessment_retry_limit_per_run: int = Field(default=20, ge=1, le=100)
     institutions: list[InstitutionRule] = Field(default_factory=default_institutions)

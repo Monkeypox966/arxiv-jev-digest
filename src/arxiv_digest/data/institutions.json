@@ -790,6 +790,14 @@
     ]
   },
   {
+    "name": "Advanced Telecommunications Research Institute International",
+    "score": 0.8,
+    "aliases": [
+      "Advanced Telecommunications Research Institute International",
+      "ATR, Japan"
+    ]
+  },
+  {
     "name": "Agile Robots",
     "score": 0.8,
     "aliases": [
@@ -1071,6 +1079,15 @@
     ]
   },
   {
+    "name": "DEVCOM Army Research Laboratory",
+    "score": 0.8,
+    "aliases": [
+      "DEVCOM Army Research Laboratory",
+      "U.S. Army Research Laboratory",
+      "Army Research Laboratory"
+    ]
+  },
+  {
     "name": "DexForce / 跨维智能",
     "score": 0.8,
     "aliases": [
@@ -1127,6 +1144,14 @@
       "Eastern Institute of Technology",
       "Eastern Institute of Technology, Ningbo",
       "宁波东方理工大学"
+    ]
+  },
+  {
+    "name": "Electronics and Telecommunications Research Institute",
+    "score": 0.8,
+    "aliases": [
+      "Electronics and Telecommunications Research Institute",
+      "ETRI"
     ]
   },
   {
@@ -1301,6 +1326,14 @@
     "match_mode": "exact",
     "aliases": [
       "Humanoid"
+    ]
+  },
+  {
+    "name": "Idiap Research Institute",
+    "score": 0.8,
+    "aliases": [
+      "Idiap Research Institute",
+      "Idiap"
     ]
   },
   {
@@ -2011,6 +2044,13 @@
     ]
   },
   {
+    "name": "Technology Innovation Institute",
+    "score": 0.8,
+    "aliases": [
+      "Technology Innovation Institute"
+    ]
+  },
+  {
     "name": "Tel Aviv University",
     "score": 0.8,
     "aliases": [
@@ -2090,6 +2130,14 @@
       "University of Alberta",
       "Alberta Machine Intelligence Institute",
       "Amii"
+    ]
+  },
+  {
+    "name": "University of Amsterdam",
+    "score": 0.8,
+    "aliases": [
+      "University of Amsterdam",
+      "UvA"
     ]
   },
   {
@@ -2427,6 +2475,13 @@
     ]
   },
   {
+    "name": "University of Virginia",
+    "score": 0.8,
+    "aliases": [
+      "University of Virginia"
+    ]
+  },
+  {
     "name": "University of Waterloo",
     "score": 0.8,
     "aliases": [
@@ -2656,7 +2711,9 @@
       "Humanoid Robot (Shanghai) Co., Ltd.",
       "National and Local Co-Built Humanoid Robotics Innovation Center",
       "National and Local Co-built Humanoid Robot Innovation Center",
-      "OpenLoong"
+      "OpenLoong",
+      "Humanoid Robotics (Shanghai) Co., Ltd.",
+      "Humanoid Robotics (Shanghai)"
     ]
   },
   {
@@ -2875,7 +2932,10 @@
       "Chinese Academy of Sciences,Institute of Computing Technology",
       "ICT,CAS",
       "Institute of Computing Technology,CAS",
-      "Institute of Computing Technology(CAS)"
+      "Institute of Computing Technology(CAS)",
+      "Institute of Computing Technology (ICT), Chinese Academy of Sciences",
+      "Institute of Computing Technology (ICT), Chinese Academy of Sciences (CAS)",
+      "Institute of Computing Technology (ICT)"
     ]
   },
   {
@@ -2894,7 +2954,9 @@
       "Institute of Software,Chinese Academy of Sciences",
       "Chinese Academy of Sciences,Institute of Software",
       "Institute of Software,CAS",
-      "Institute of Software(CAS)"
+      "Institute of Software(CAS)",
+      "Institute of Software (ISCAS), Chinese Academy of Sciences",
+      "Institute of Software (ISCAS)"
     ]
   },
   {
@@ -2927,6 +2989,14 @@
       "Nagoya University",
       "名古屋大学",
       "Nagoya University（名古屋大学）"
+    ]
+  },
+  {
+    "name": "New Jersey Institute of Technology",
+    "score": 0.6,
+    "aliases": [
+      "New Jersey Institute of Technology",
+      "NJIT"
     ]
   },
   {

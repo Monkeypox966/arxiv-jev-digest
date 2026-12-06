@@ -274,3 +274,81 @@ def test_evidence_bfs_uses_secondary_link_when_first_fails(config, monkeypatch):
         pages = assessor.evidence(WEBSITE)
     assert WEBSITE in pages
     assert any("research-ok" in url for url in pages)
+
+
+def test_assessment_max_score_caps_new_and_previously_learned_assessments(config, setup_assessor):
+    config.ranking.assessment_max_score = 0.8
+    model = Model(model_result(score=1.0))
+    with Store(config.state_dir) as store:
+        assessor = InstitutionAssessor(config, None, model, store, now=NOW)
+        fresh = assessor.assess("Novel Robotics Institute")
+        assert fresh.status == "assessed" and fresh.score == 0.8
+
+        # Simulate a legacy learned S-tier (1.0) record already stored in digest-state.
+        legacy = InstitutionAssessment(
+            institution="Legacy Unlisted U",
+            canonical_name="Legacy Unlisted U",
+            score=1.0,
+            status="assessed",
+            confidence=0.95,
+            sources=[WEBSITE],
+            assessed_on=NOW.isoformat(),
+        )
+        store.remember_institution(assessor.scope, legacy, ["legacy unlisted u"])
+        clamped = assessor.learned("Legacy Unlisted U")
+        assert clamped is not None and clamped.score == 0.8
+        exported = {
+            item["canonical_name"]: item["score"]
+            for item in store.export_institutions()["institutions"]
+        }
+        assert exported["Legacy Unlisted U"] == 0.8
+
+
+def test_pipeline_skips_assessment_for_s_tier_papers_and_generic_subunit_fragments(
+    config, paper, summary, monkeypatch
+):
+    config.ranking.enabled = config.ranking.assess_unlisted = config.enrichment.enabled = True
+    s_paper = paper
+    u_paper = replace(paper, id="2610.00002")
+    calls = []
+    monkeypatch.setattr("arxiv_digest.pipeline.fetch_papers", lambda *_a, **_k: [s_paper, u_paper])
+    monkeypatch.setattr(
+        "arxiv_digest.clients.JevClient.judge",
+        lambda *_a: Decision(score=0.9, interests={}, exclusions={}, excluded=False, model="test"),
+    )
+    monkeypatch.setattr(
+        Enricher,
+        "enrich",
+        lambda _s, p: PaperDetails(
+            affiliations=(
+                [
+                    Affiliation(institution="Shanghai AI Lab", source=WEBSITE),
+                    Affiliation(institution="Neuromeka Co., Ltd.", source=WEBSITE),
+                ]
+                if p.id == s_paper.id
+                else [
+                    Affiliation(
+                        institution="School of Engineering and Computer Science", source=WEBSITE
+                    ),
+                    Affiliation(
+                        institution="Key Laboratory of Intelligent Information Processing",
+                        source=WEBSITE,
+                    ),
+                    Affiliation(institution="Laurentian University", source=WEBSITE),
+                ]
+            )
+        ),
+    )
+    monkeypatch.setattr("arxiv_digest.clients.DeepSeekClient.summarize", lambda *_a: summary)
+
+    def assess(_self, name):
+        calls.append(name)
+        return InstitutionAssessment(institution=name, score=0.7, status="neutral")
+
+    monkeypatch.setattr(InstitutionAssessor, "assess", assess)
+    with httpx.Client(
+        transport=httpx.MockTransport(lambda _r: pytest.fail("Unexpected HTTP"))
+    ) as client:
+        run(config, client, now=NOW, dry_run=True)
+    # Neuromeka (co-author of S-tier paper) and generic subunit fragments must be skipped.
+    assert calls == ["Laurentian University"]

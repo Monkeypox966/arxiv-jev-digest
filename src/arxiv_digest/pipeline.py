@@ -22,7 +22,7 @@ from .clients import (
 from .config import Config, recipients, validate_credentials
 from .enrichment import Enricher
 from .http import ServiceError
-from .institution_assessment import InstitutionAssessor
+from .institution_assessment import InstitutionAssessor, is_generic_subunit_fragment
 from .mailer import SMTPMailer, build_message, send_prepared
 from .models import Decision, Paper, Pick, Summary
 from .ranking import manual_matches, normalize, passes_institution_filter, rank_paper
@@ -432,11 +432,26 @@ def _run(
                 assessor = InstitutionAssessor(config, client, deepseek, store, now=now)
                 for paper_id in sorted(details, key=lambda id: (id not in assessment_retried, id)):
                     detail = details[paper_id]
-                    for affiliation in detail.verified_affiliations():
+                    verified = detail.verified_affiliations()
+                    best_manual = max(
+                        (
+                            match.score
+                            for affiliation in verified
+                            for match in manual_matches(affiliation.institution, config.ranking)
+                        ),
+                        default=0.0,
+                    )
+                    if best_manual >= 1.0:
+                        # A paper with a manual S-tier institution is already at the ceiling;
+                        # assessing remaining co-affiliations cannot change its score.
+                        continue
+                    for affiliation in verified:
                         name = affiliation.institution
                         key = normalize(name)
-                        if key not in institution_assessments and not manual_matches(
-                            name, config.ranking
+                        if (
+                            key not in institution_assessments
+                            and not manual_matches(name, config.ranking)
+                            and not is_generic_subunit_fragment(name)
                         ):
                             institution_assessments[key] = assessor.assess(name)
                 institution_lookups = assessor.lookups
