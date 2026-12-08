@@ -469,6 +469,50 @@
       ]
     },
     {
+      "institution": "VinUniversity",
+      "canonical_name": "VinUniversity",
+      "score": 0.8,
+      "status": "assessed",
+      "confidence": 0.8,
+      "reason": "VinUniversity documents substantial concrete robotics research strength: the NTU–VinUni Research Centre for Robotics and Embodied Intelligence (CREI) with a renowned Scientific Director, a biorobotics lab (VinUni Biorobotics Lab) with publications in Advanced Science, IEEE RA-L, patents, IROS 2025 recognition, and a faculty Golden Globe award in Robotics and Automation Technology.",
+      "sources": [
+        "https://vinuni.edu.vn/professor-xie-lihua-from-two-of-singapores-leading-robotics-centres-to-a-joint-research-platform-with-vinuniversity/",
+        "https://vinuni.edu.vn/soft-robots-that-could-print-living-tissue-inside-the-body-research-earns-vinuniversitys-dr-thai-mai-thanh-the-2026-golden-globe-science-and-technology-award/"
+      ],
+      "identity_sources": [
+        "https://ror.org/052dmdr17"
+      ],
+      "identity_evidence": [],
+      "evidence": [
+        {
+          "source": "https://vinuni.edu.vn/professor-xie-lihua-from-two-of-singapores-leading-robotics-centres-to-a-joint-research-platform-with-vinuniversity/",
+          "quote": "He has now extended his thirty-year scientific career with a new role: Scientific Director of the NTU–VinUni Research Centre for Robotics and Embodied Intelligence (CREI)."
+        },
+        {
+          "source": "https://vinuni.edu.vn/professor-xie-lihua-from-two-of-singapores-leading-robotics-centres-to-a-joint-research-platform-with-vinuniversity/",
+          "quote": "The centre is one of VinUni’s two flagship interdisciplinary research clusters."
+        },
+        {
+          "source": "https://vinuni.edu.vn/soft-robots-that-could-print-living-tissue-inside-the-body-research-earns-vinuniversitys-dr-thai-mai-thanh-the-2026-golden-globe-science-and-technology-award/",
+          "quote": "is among 10 young scientists honored with the 2026 Golden Globe Science and Technology Award in the field of Robotics and Automation Technology."
+        },
+        {
+          "source": "https://vinuni.edu.vn/soft-robots-that-could-print-living-tissue-inside-the-body-research-earns-vinuniversitys-dr-thai-mai-thanh-the-2026-golden-globe-science-and-technology-award/",
+          "quote": "In 2023, Thanh joined VinUni and established the VinUni Biorobotics Lab, gradually building a dedicated research environment for biorobotics and intelligent healthcare systems."
+        },
+        {
+          "source": "https://vinuni.edu.vn/soft-robots-that-could-print-living-tissue-inside-the-body-research-earns-vinuniversitys-dr-thai-mai-thanh-the-2026-golden-globe-science-and-technology-award/",
+          "quote": "including Advanced Science , Advanced Functional Materials , Soft Robotics , and IEEE Robotics and Automation Letters ."
+        }
+      ],
+      "assessed_on": "2026-12-08T18:00:20.773562+08:00",
+      "deferred": false,
+      "scope": "38bd68407694fa7d4265d4dba95cc219827f736bfa0278a42d09b04716797e71",
+      "aliases": [
+        "vinuniversity"
+      ]
+    },
+    {
       "institution": "Advanced Telecommunications Research Institute International (ATR)",
       "canonical_name": "Advanced Telecommunications Research Institute International",
       "score": 0.8,
