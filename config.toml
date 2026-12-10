@@ -85,7 +85,7 @@ weight = 1.0
 [[interests]]
 id = "humanoid_manipulation"
 label = "人形操作与移动操作"
-text = "The paper's primary contribution is object manipulation, loco-manipulation, whole-body or bimanual manipulation, or visuomotor/VLA/world-action policies and benchmarks built for physical humanoid robots. Merely testing a generic VLA, WAM, camera-fault, memory, or inference-acceleration method on pretrained GR00T/pi0 or tabletop suites (LIBERO, CALVIN, tabletop RoboCasa) is insufficient; exclude standalone or dual-arm dexterous hands without a humanoid body and fixed-base single arms."
+text = "The paper's primary contribution is physical object manipulation, loco-manipulation, or whole-body/bimanual manipulation explicitly embodied on a humanoid robot (legs, torso, arms). Generic VLA, WAM, camera-fault, memory, or inference-acceleration papers evaluated on GR00T/pi0 checkpoints or tabletop suites (LIBERO, CALVIN, tabletop RoboCasa) without a humanoid robot body do not qualify; exclude standalone/dual-arm dexterous hands and fixed-base single arms."
 weight = 1.0
 
 [[interests]]
