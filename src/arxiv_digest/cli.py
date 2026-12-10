@@ -22,6 +22,7 @@ from .operations import (
     inspect_metadata,
     notify_failure,
     persist_outbox,
+    screen_papers,
     test_delivery,
 )
 from .pipeline import run
@@ -81,6 +82,9 @@ def main(argv=None) -> int:
     )
     inspect.add_argument("paper_ids", nargs="+")
     inspect.add_argument("--refresh", action="store_true", help="Bypass metadata cache")
+    screen = sub.add_parser("screen", help="Screen 1-25 explicit arXiv IDs with Jev; never emails")
+    screen.add_argument("paper_ids", nargs="+")
+    screen.add_argument("--refresh", action="store_true", help="Bypass decision cache")
     delivery_test = sub.add_parser("test-email", help="Legacy command; test emails are disabled")
     delivery_test.add_argument("--persist-outbox", action="store_true")
     sub.add_parser(
@@ -146,6 +150,10 @@ def main(argv=None) -> int:
         elif args.command == "inspect":
             with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=60) as client:
                 result = inspect_metadata(config, client, args.paper_ids, refresh=args.refresh)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        elif args.command == "screen":
+            with httpx.Client(headers={"User-Agent": USER_AGENT}, timeout=60) as client:
+                result = screen_papers(config, client, args.paper_ids, refresh=args.refresh)
             print(json.dumps(result, ensure_ascii=False, indent=2))
         elif args.command == "test-email":
             result = test_delivery(

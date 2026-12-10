@@ -25,7 +25,12 @@ from .http import ServiceError
 from .institution_assessment import InstitutionAssessor, is_generic_subunit_fragment
 from .mailer import SMTPMailer, build_message, send_prepared
 from .models import Decision, Paper, Pick, Summary
-from .ranking import manual_matches, normalize, passes_institution_filter, rank_paper
+from .ranking import (
+    manual_matches,
+    passes_institution_filter,
+    rank_paper,
+    strip_affiliation_noise,
+)
 from .report import write_report
 from .store import Store, recipient_key
 from .usage import UsageTracker
@@ -408,18 +413,30 @@ def _run(
             if not config.enrichment.enabled or not group:
                 return
             enricher = Enricher(config, client, deepseek)
-            for index, paper in enumerate(group.values(), 1):
-                key = enricher.key(paper)
+            uncached_papers = []
+            for paper in group.values():
                 cached = enricher.cached_details(store, paper, now=now)
-                detail = cached if cached is not None else enricher.enrich(paper)
-                details[paper.id] = detail
-                if not cached:
+                if cached is not None:
+                    details[paper.id] = cached
+                else:
+                    uncached_papers.append(paper)
+            completed_count = len(group) - len(uncached_papers)
+            if uncached_papers:
+                for paper, detail in bounded_map(
+                    enricher.enrich, uncached_papers, config.enrichment.concurrency
+                ):
+                    details[paper.id] = detail
                     detail_calls += 1
                     # Cache temporary failures briefly too; they must not cause
                     # repeated paid extraction within the same retry interval.
-                    store.cache("details", key, detail.model_dump(), now=now)
-                if index % 5 == 0 or index == len(group):
-                    LOG.info("Affiliation metadata progress: %d/%d", index, len(group))
+                    store.cache("details", enricher.key(paper), detail.model_dump(), now=now)
+                    completed_count += 1
+                    if completed_count % 5 == 0 or completed_count == len(group):
+                        LOG.info(
+                            "Affiliation metadata progress: %d/%d", completed_count, len(group)
+                        )
+            elif group:
+                LOG.info("Affiliation metadata progress: %d/%d (cached)", len(group), len(group))
 
         rankings = {}
         institution_assessments = {}
@@ -447,7 +464,7 @@ def _run(
                         continue
                     for affiliation in verified:
                         name = affiliation.institution
-                        key = normalize(name)
+                        key = strip_affiliation_noise(name)
                         if (
                             key not in institution_assessments
                             and not manual_matches(name, config.ranking)

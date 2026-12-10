@@ -14,12 +14,14 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from .arxiv import fetch_by_ids
-from .clients import DeepSeekClient
+from .clients import DeepSeekClient, JevClient, decision_key
 from .config import Config, require_env
 from .enrichment import Enricher
 from .http import ServiceError
 from .institution_assessment import InstitutionAssessor
 from .mailer import SMTPMailer
+from .models import Decision
+from .pipeline import bounded_map
 from .store import Store
 from .usage import UsageTracker
 
@@ -144,6 +146,88 @@ def inspect_metadata(
         health.update(status="success", stats={"inspected": len(papers), "emails_sent": 0})
         return {
             "inspected": len(papers),
+            "emails_sent": 0,
+            "output_dir": str(directory),
+            "usage": usage.snapshot(),
+        }
+    except BaseException as exc:
+        health.update(
+            status="failed",
+            error_type=type(exc).__name__,
+            error=str(exc) if isinstance(exc, ServiceError) else type(exc).__name__,
+        )
+        raise
+    finally:
+        health["usage"] = usage.snapshot()
+        health["finished_at"] = datetime.now(ZoneInfo(config.timezone)).isoformat()
+        for name, value in (("health.json", health), ("usage.json", usage.snapshot())):
+            (directory / name).write_text(json.dumps(value, ensure_ascii=False, indent=2), "utf-8")
+
+
+def screen_papers(
+    config: Config, client: httpx.Client, ids: list[str], *, refresh: bool = False
+) -> dict:
+    """Screen 1-25 explicit arXiv IDs with Jev without sending email or mutating sent state."""
+    unique_ids = list(dict.fromkeys(item.strip() for item in ids if item.strip()))
+    if not 1 <= len(unique_ids) <= 25:
+        raise ValueError("Screen requires 1 to 25 arXiv IDs")
+    now = datetime.now(ZoneInfo(config.timezone))
+    directory = config.output_dir / (now.strftime("%Y%m%d-%H%M%S-screen-") + uuid.uuid4().hex[:8])
+    directory.mkdir(parents=True, exist_ok=True)
+    usage = UsageTracker(config.budget)
+    health = {"schema_version": 1, "operation": "screen", "started_at": now.isoformat()}
+    try:
+        require_env(config.jev.credential_env)
+        papers = fetch_by_ids(config.arxiv, client, unique_ids)
+        jev = JevClient(config, client, usage=usage)
+        decisions: dict[str, tuple[Decision, bool]] = {}
+        uncached = []
+        with Store(config.state_dir) as store:
+            for paper in papers:
+                cached = None if refresh else store.cached("decision", decision_key(config, paper))
+                if cached is not None:
+                    decisions[paper.id] = (Decision.model_validate(cached), True)
+                else:
+                    uncached.append(paper)
+            if uncached:
+                for paper, decision in bounded_map(jev.judge, uncached, config.jev.concurrency):
+                    decisions[paper.id] = (decision, False)
+                    store.cache(
+                        "decision", decision_key(config, paper), decision.model_dump(), now=now
+                    )
+        usage.assert_within_limits()
+        results = []
+        for paper in papers:
+            decision, was_cached = decisions[paper.id]
+            qualified = (not decision.excluded) and decision.score >= config.selection.min_score
+            results.append(
+                {
+                    "paper": paper.to_dict(),
+                    "decision": decision.model_dump(),
+                    "qualified": qualified,
+                    "cached": was_cached,
+                }
+            )
+        record = {
+            "schema_version": 1,
+            "operation": "screen",
+            "min_score": config.selection.min_score,
+            "exclude_threshold": config.selection.exclude_threshold,
+            "papers": results,
+            "usage": usage.snapshot(),
+            "emails_sent": 0,
+        }
+        (directory / "screening.json").write_text(
+            json.dumps(record, ensure_ascii=False, indent=2), "utf-8"
+        )
+        qualified_count = sum(item["qualified"] for item in results)
+        health.update(
+            status="success",
+            stats={"inspected": len(papers), "qualified": qualified_count, "emails_sent": 0},
+        )
+        return {
+            "screened": len(papers),
+            "qualified": qualified_count,
             "emails_sent": 0,
             "output_dir": str(directory),
             "usage": usage.snapshot(),

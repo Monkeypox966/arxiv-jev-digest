@@ -21,6 +21,7 @@ from .clients import DeepSeekClient, fingerprint
 from .config import Config
 from .http import RETRYABLE, RateLimiter, ServiceError, retry_delay
 from .models import Paper, PaperDetails
+from .ranking import strip_affiliation_noise
 from .store import Store
 
 LOG = logging.getLogger(__name__)
@@ -232,9 +233,11 @@ def merge_details(
         result.project_url = incoming.project_url
         result.project_source = incoming.project_source
         result.project_label = incoming.project_label
-    indexes = {normalize_text(item.institution): i for i, item in enumerate(result.affiliations)}
+    indexes = {
+        strip_affiliation_noise(item.institution): i for i, item in enumerate(result.affiliations)
+    }
     for affiliation in incoming.affiliations:
-        key = normalize_text(affiliation.institution)
+        key = strip_affiliation_noise(affiliation.institution)
         value = affiliation.model_copy(deep=True)
         if key not in indexes:
             indexes[key] = len(result.affiliations)
@@ -294,6 +297,7 @@ class Enricher:
         self.client = client
         self.deepseek = deepseek
         self.limiter = RateLimiter(config.arxiv.request_interval_seconds)
+        self.external_limiter = RateLimiter(0.5)
         path = files("arxiv_digest").joinpath("data/verified_details.json")
         self.verified = json.loads(path.read_text(encoding="utf-8"))
 
@@ -339,10 +343,12 @@ class Enricher:
         for _ in range(4):
             if not public_url(url):
                 raise ValueError("Refusing non-public web source")
-            if urlsplit(url).hostname not in {"arxiv.org", "export.arxiv.org"}:
+            is_arxiv = urlsplit(url).hostname in {"arxiv.org", "export.arxiv.org"}
+            if not is_arxiv:
                 ensure_public_host(url)
+            limiter = self.limiter if is_arxiv else self.external_limiter
             for attempt in range(2):
-                self.limiter.wait()
+                limiter.wait()
                 with self.client.stream(
                     "GET",
                     url,
@@ -359,7 +365,7 @@ class Enricher:
                             status_code=response.status_code,
                         )
                         if response.status_code == 429:
-                            self.limiter.backoff(delay)
+                            limiter.backoff(delay)
                         http.time.sleep(delay)
                         continue
                     response.raise_for_status()

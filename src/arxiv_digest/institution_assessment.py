@@ -15,14 +15,23 @@ from .clients import fingerprint
 from .enrichment import Enricher, normalize_text, normalize_url_key
 from .http import RateLimiter, ServiceError, request
 from .models import InstitutionAssessment, InstitutionIdentity
-from .ranking import manual_matches, matches_alias, normalize
+from .ranking import (
+    clean_affiliation_query,
+    manual_matches,
+    matches_alias,
+    normalize,
+    strip_affiliation_noise,
+)
 
 LOG = logging.getLogger(__name__)
 
 _BARE_GENERIC_SUBUNITS = frozenset(
     {
         "independent researcher",
+        "independent researchers",
+        "unaffiliated",
         "anonymous",
+        "anonymous author",
         "anonymous authors",
         "mechanical engineering",
         "electrical engineering",
@@ -46,7 +55,7 @@ _PARENT_ORG_HINT = re.compile(
 
 def is_generic_subunit_fragment(name: str) -> bool:
     """Skip standalone department/key-lab fragments that name no parent institution."""
-    cleaned = normalize(name)
+    cleaned = strip_affiliation_noise(name)
     if not cleaned or cleaned in _BARE_GENERIC_SUBUNITS:
         return True
     if _GENERIC_SUBUNIT_PREFIX.fullmatch(cleaned) and not _PARENT_ORG_HINT.search(cleaned):
@@ -74,7 +83,7 @@ class InstitutionAssessor:
         return fingerprint(
             [
                 "institution-assessment-v6-category-strength",
-                normalize(identifier),
+                strip_affiliation_noise(identifier),
                 [item.model_dump() for item in self.config.ranking.institutions],
                 self.config.ranking.neutral_score,
                 self.config.ranking.assessment_min_confidence,
@@ -118,7 +127,11 @@ class InstitutionAssessor:
     def learned(self, name):
         if not self.config.ranking.learn_institutions:
             return None
-        candidates = self.store.learned_institution(self.scope, normalize(name))
+        lookup = strip_affiliation_noise(name)
+        raw_norm = normalize(name)
+        candidates = self.store.learned_institution(self.scope, lookup)
+        if not candidates and raw_norm != lookup:
+            candidates = self.store.learned_institution(self.scope, raw_norm)
         if len(candidates) > 1:
             return self.neutral(name, "该简称对应多个机构，未自动合并，需结合上下文核实。")
         if not candidates:
@@ -156,7 +169,12 @@ class InstitutionAssessor:
             self.store.remember_institution(
                 self.scope,
                 assessment,
-                [normalize(assessment.institution), normalize(assessment.canonical_name)],
+                [
+                    normalize(assessment.institution),
+                    strip_affiliation_noise(assessment.institution),
+                    normalize(assessment.canonical_name),
+                    strip_affiliation_noise(assessment.canonical_name),
+                ],
             )
 
     def resolve_with_model(self, name):
@@ -421,17 +439,19 @@ class InstitutionAssessor:
         return assessment
 
     def assess(self, name):
-        normalized = normalize(name)
+        query_name = clean_affiliation_query(name)
+        lookup = strip_affiliation_noise(name)
         learned = self.learned(name)
         if learned is not None:
+            self.memo[lookup] = learned
             return learned
-        if normalized in self.memo:
-            return self.memo[normalized]
-        assessment = self.cached(name)
+        if lookup in self.memo:
+            return self.memo[lookup].model_copy(update={"institution": name})
+        assessment = self.cached(query_name)
         if assessment is not None:
             assessment = assessment.model_copy(update={"institution": name})
             self.remember(assessment)
-            self.memo[normalized] = assessment
+            self.memo[lookup] = assessment
             return assessment
         if self.lookups >= self.config.ranking.assessment_limit_per_run:
             return self.neutral(name, "本轮机构查找额度已用完，暂用中性分。").model_copy(
@@ -442,7 +462,7 @@ class InstitutionAssessor:
         try:
             pages, identity_evidence, identity_confidence = None, [], 1.0
             try:
-                identifier, canonical, website = self.resolve(name)
+                identifier, canonical, website = self.resolve(query_name)
             except (
                 httpx.HTTPError,
                 OSError,
@@ -456,7 +476,7 @@ class InstitutionAssessor:
                 if isinstance(exc, ServiceError) and exc.fatal:
                     raise
                 (identifier, canonical, website, pages, identity_evidence, identity_confidence) = (
-                    self.resolve_with_model(name)
+                    self.resolve_with_model(query_name)
                 )
             if fixed := manual_matches(canonical, self.config.ranking):
                 if len({item.rule for item in fixed}) != 1:
@@ -504,7 +524,7 @@ class InstitutionAssessor:
                     "(a list of {source, quote}, quote verbatim from supplied pages, 20-400 chars "
                     "per item), institution (the supplied name). Keep reasons concise.",
                     {
-                        "institution": name,
+                        "institution": query_name,
                         "canonical_name": canonical,
                         "research_categories": self.config.arxiv.categories,
                         "pages": pages,
@@ -537,9 +557,9 @@ class InstitutionAssessor:
                 else [identifier]
             )
             assessment.identity_evidence = identity_evidence
-        self.memo[normalized] = assessment
+        self.memo[lookup] = assessment
         self.remember(assessment)
-        self.store.cache("institution", self.key(name), assessment.model_dump(), now=self.now)
+        self.store.cache("institution", self.key(query_name), assessment.model_dump(), now=self.now)
         if identifier:
             self.store.cache(
                 "institution", self.key(identifier), assessment.model_dump(), now=self.now

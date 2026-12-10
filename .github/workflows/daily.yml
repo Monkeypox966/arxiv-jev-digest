@@ -11,7 +11,7 @@ on:
       mode:
         description: Preview never emails; daily checks today's delivery; send forces a normal run.
         type: choice
-        options: [preview, daily, send, inspect, institutions, recover_preview, recover_send, reset_checkpoints, resolve_sent, resolve_retry]
+        options: [preview, daily, send, inspect, screen, institutions, recover_preview, recover_send, reset_checkpoints, resolve_sent, resolve_retry]
         default: preview
       scheduler_id:
         description: Optional external scheduler correlation ID; does not change delivery mode.
@@ -22,7 +22,7 @@ on:
         type: string
         required: false
       paper_ids:
-        description: Only for inspect; 1-5 arXiv IDs separated by spaces, never sends email.
+        description: Only for inspect (1-5 IDs) or screen (1-25 IDs) separated by spaces, never emails.
         type: string
         required: false
       recovery_days:
@@ -99,6 +99,10 @@ jobs:
             inspect)
               read -r -a PAPER_ID_ARGS <<< "$PAPER_IDS"
               uv run --locked --no-dev arxiv-digest inspect --refresh "${PAPER_ID_ARGS[@]}"
+              ;;
+            screen)
+              read -r -a PAPER_ID_ARGS <<< "$PAPER_IDS"
+              uv run --locked --no-dev arxiv-digest screen --refresh "${PAPER_ID_ARGS[@]}"
               ;;
             institutions)
               mapfile -t INSTITUTION_ARGS <<< "$INSTITUTION_NAMES"

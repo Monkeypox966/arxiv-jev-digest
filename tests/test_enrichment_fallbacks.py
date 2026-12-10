@@ -512,3 +512,41 @@ def test_fetch_html_and_pdf_retry_transient_429(config, paper, monkeypatch):
     with httpx.Client(transport=httpx.MockTransport(html_handler)) as client:
         body, _ = Enricher(config, client, None).fetch_html(PROJECT)
     assert html_calls == 2 and "ok" in body
+
+
+def test_merge_details_deduplicates_country_suffix_and_leading_by_variants(paper):
+    html_details = source_details(
+        paper,
+        paper.metadata_html_url,
+        affiliations=[("Novel Lab", []), ("Crux", [])],
+    )
+    pdf_details = source_details(
+        paper,
+        paper.metadata_pdf_url,
+        affiliations=[("Novel Lab, Vietnam", []), ("By Crux", []), ("Other Lab, USA", [])],
+    )
+    merged = merge_details(html_details, pdf_details, prefer_incoming=True)
+    assert len(merged.affiliations) == 3
+    assert [a.institution for a in merged.affiliations] == [
+        "Novel Lab, Vietnam",
+        "By Crux",
+        "Other Lab, USA",
+    ]
+
+
+def test_fetch_html_uses_external_limiter_for_non_arxiv_hosts(config, monkeypatch):
+    monkeypatch.setattr("arxiv_digest.enrichment.ensure_public_host", lambda _: None)
+    waits = []
+    with httpx.Client(
+        transport=httpx.MockTransport(
+            lambda _r: httpx.Response(
+                200, text="<main>ok</main>", headers={"Content-Type": "text/html"}
+            )
+        )
+    ) as client:
+        enricher = Enricher(config, client, None)
+        monkeypatch.setattr(enricher.limiter, "wait", lambda: waits.append("arxiv"))
+        monkeypatch.setattr(enricher.external_limiter, "wait", lambda: waits.append("external"))
+        enricher.fetch_html("https://arxiv.org/abs/2610.00001")
+        enricher.fetch_html(PROJECT)
+    assert waits == ["arxiv", "external"]

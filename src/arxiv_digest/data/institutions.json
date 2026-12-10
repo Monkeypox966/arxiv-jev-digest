@@ -372,7 +372,9 @@
       "Meta FAIR",
       "Meta AI（FAIR）",
       "Meta Robotics",
-      "FAIR, Meta AI"
+      "FAIR, Meta AI",
+      "FAIR at Meta",
+      "FAIR, Meta Platforms"
     ]
   },
   {
@@ -805,6 +807,14 @@
     ]
   },
   {
+    "name": "AIT Austrian Institute of Technology",
+    "score": 0.8,
+    "aliases": [
+      "AIT Austrian Institute of Technology",
+      "Austrian Institute of Technology"
+    ]
+  },
+  {
     "name": "AI² Robotics",
     "score": 0.8,
     "aliases": [
@@ -1163,6 +1173,22 @@
     ]
   },
   {
+    "name": "Flexion",
+    "score": 0.8,
+    "match_mode": "exact",
+    "aliases": [
+      "Flexion"
+    ]
+  },
+  {
+    "name": "Flexion Robotics",
+    "score": 0.8,
+    "aliases": [
+      "Flexion Robotics",
+      "Flexion Robotics AG"
+    ]
+  },
+  {
     "name": "Fourier Intelligence",
     "score": 0.8,
     "aliases": [
@@ -1287,6 +1313,15 @@
     ]
   },
   {
+    "name": "Honor Robotics",
+    "score": 0.8,
+    "aliases": [
+      "Honor Robotics",
+      "Honor Robotics Team",
+      "荣耀机器人"
+    ]
+  },
+  {
     "name": "Huawei",
     "score": 0.8,
     "aliases": [
@@ -1388,6 +1423,17 @@
       "Tokyo Institute of Technology",
       "Tokyo Tech",
       "东京工业大学"
+    ]
+  },
+  {
+    "name": "Instituto Superior Técnico",
+    "score": 0.8,
+    "aliases": [
+      "Instituto Superior Técnico",
+      "Universidade de Lisboa",
+      "University of Lisbon",
+      "ISR-Lisboa",
+      "Institute for Systems and Robotics, Lisbon"
     ]
   },
   {
@@ -1580,6 +1626,16 @@
     "aliases": [
       "Nankai University",
       "南开大学"
+    ]
+  },
+  {
+    "name": "National Cheng Kung University",
+    "score": 0.8,
+    "aliases": [
+      "National Cheng Kung University",
+      "NCKU",
+      "成功大学",
+      "國立成功大學"
     ]
   },
   {
@@ -1940,12 +1996,38 @@
     ]
   },
   {
+    "name": "Shenzhen Loop Area Institute",
+    "score": 0.8,
+    "aliases": [
+      "Shenzhen Loop Area Institute",
+      "Shenzhen Loop Area Institute (SLAI)",
+      "SLAI",
+      "河套学院"
+    ]
+  },
+  {
     "name": "Shenzhen University of Advanced Technology",
     "score": 0.8,
     "aliases": [
       "Shenzhen University of Advanced Technology",
       "SUAT",
       "深圳理工大学"
+    ]
+  },
+  {
+    "name": "Sichuan University",
+    "score": 0.8,
+    "aliases": [
+      "Sichuan University",
+      "四川大学"
+    ]
+  },
+  {
+    "name": "Singapore Management University",
+    "score": 0.8,
+    "aliases": [
+      "Singapore Management University",
+      "SMU Singapore"
     ]
   },
   {
@@ -2460,6 +2542,15 @@
     ]
   },
   {
+    "name": "University of Trento",
+    "score": 0.8,
+    "aliases": [
+      "University of Trento",
+      "Università di Trento",
+      "Università degli Studi di Trento"
+    ]
+  },
+  {
     "name": "University of Twente",
     "score": 0.8,
     "aliases": [
@@ -2533,6 +2624,20 @@
     ]
   },
   {
+    "name": "VinRobotics",
+    "score": 0.8,
+    "aliases": [
+      "VinRobotics"
+    ]
+  },
+  {
+    "name": "VinUniversity",
+    "score": 0.8,
+    "aliases": [
+      "VinUniversity"
+    ]
+  },
+  {
     "name": "Virginia Tech",
     "score": 0.8,
     "aliases": [
@@ -2570,6 +2675,13 @@
     "score": 0.8,
     "aliases": [
       "World Labs"
+    ]
+  },
+  {
+    "name": "WorldEngine AI",
+    "score": 0.8,
+    "aliases": [
+      "WorldEngine AI"
     ]
   },
   {
@@ -2857,14 +2969,6 @@
     "score": 0.6,
     "aliases": [
       "Engineered Arts"
-    ]
-  },
-  {
-    "name": "Flexion",
-    "score": 0.6,
-    "match_mode": "exact",
-    "aliases": [
-      "Flexion"
     ]
   },
   {

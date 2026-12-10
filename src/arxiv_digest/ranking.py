@@ -12,7 +12,123 @@ from .models import InstitutionAssessment, InstitutionMatch, Paper, PaperDetails
 _BROKEN_UMLAUT = re.compile(r"(?<=[A-Za-z])\s*[¨\u00a8]\s*([aouäöü])", re.I)
 _MULTI_HYPHEN = re.compile(r"-{2,}")
 _SPACED_AMP = re.compile(r"\s+&\s+")
+_LEADING_BY = re.compile(r"^by\s+(?=\S)", re.I)
 _PUNCT_FOLD = str.maketrans({"’": "'", "‘": "'", "ʼ": "'", "–": "-", "—": "-", "−": "-"})
+_COUNTRY_SUFFIXES = frozenset(
+    {
+        "usa",
+        "u.s.a.",
+        "u.s.a",
+        "us",
+        "u.s.",
+        "u.s",
+        "united states",
+        "united states of america",
+        "uk",
+        "u.k.",
+        "u.k",
+        "united kingdom",
+        "great britain",
+        "england",
+        "scotland",
+        "wales",
+        "china",
+        "p.r. china",
+        "pr china",
+        "p.r.china",
+        "people's republic of china",
+        "prc",
+        "vietnam",
+        "viet nam",
+        "austria",
+        "germany",
+        "deutschland",
+        "switzerland",
+        "schweiz",
+        "suisse",
+        "france",
+        "italy",
+        "italia",
+        "spain",
+        "espana",
+        "portugal",
+        "netherlands",
+        "the netherlands",
+        "belgium",
+        "luxembourg",
+        "sweden",
+        "norway",
+        "denmark",
+        "finland",
+        "ireland",
+        "iceland",
+        "poland",
+        "czech republic",
+        "czechia",
+        "hungary",
+        "romania",
+        "greece",
+        "russia",
+        "russian federation",
+        "turkey",
+        "turkiye",
+        "israel",
+        "japan",
+        "korea",
+        "south korea",
+        "republic of korea",
+        "taiwan",
+        "india",
+        "singapore",
+        "hong kong",
+        "hong kong sar",
+        "macau",
+        "macao",
+        "canada",
+        "australia",
+        "new zealand",
+        "brazil",
+        "mexico",
+        "chile",
+        "argentina",
+        "colombia",
+        "saudi arabia",
+        "uae",
+        "united arab emirates",
+        "qatar",
+        "thailand",
+        "malaysia",
+        "indonesia",
+        "philippines",
+        "pakistan",
+        "egypt",
+        "south africa",
+        "中国",
+        "美国",
+        "英国",
+        "德国",
+        "法国",
+        "意大利",
+        "瑞士",
+        "日本",
+        "韩国",
+        "加拿大",
+        "澳大利亚",
+        "新加坡",
+        "越南",
+        "奥地利",
+        "荷兰",
+        "西班牙",
+        "葡萄牙",
+        "瑞典",
+        "挪威",
+        "丹麦",
+        "芬兰",
+        "波兰",
+        "印度",
+        "以色列",
+    }
+)
 
 
 def normalize(value: str) -> str:
@@ -47,11 +163,26 @@ def matches_alias(institution: str, alias: str) -> bool:
     return bool(alias_pattern(alias).search(normalize(institution)))
 
 
+def clean_affiliation_query(value: str) -> str:
+    """Strip non-identifying leading 'By ' and trailing comma-separated country tokens."""
+    text = _LEADING_BY.sub("", value.strip()).strip()
+    parts = [part.strip() for part in text.split(",")]
+    while len(parts) > 1 and (not parts[-1] or normalize(parts[-1]) in _COUNTRY_SUFFIXES):
+        parts.pop()
+    cleaned = ", ".join(parts).strip()
+    return cleaned or value.strip()
+
+
+def strip_affiliation_noise(value: str) -> str:
+    """Normalized lookup/dedup key free of leading 'By ' and trailing country suffixes."""
+    return normalize(clean_affiliation_query(value))
+
+
 def company_identity(text: str) -> str:
     """Accept legal suffixes/known locations, never arbitrary research-unit suffixes."""
     parts = [part.strip() for part in text.split(",")]
     legal = r"(?:incorporated|inc|limited|ltd|llc|corporation|corp|co|gmbh|ag|s\.a|pte|plc)\.?"
-    locations = {
+    locations = _COUNTRY_SUFFIXES | {
         "san francisco",
         "mountain view",
         "menlo park",
@@ -63,51 +194,26 @@ def company_identity(text: str) -> str:
         "new york",
         "austin",
         "london",
-        "usa",
-        "u.s.a.",
-        "us",
-        "uk",
-        "united states",
-        "united states of america",
-        "united kingdom",
         "california",
         "ca",
-        "china",
         "beijing",
         "shanghai",
         "shenzhen",
         "hangzhou",
         "suzhou",
         "wuxi",
-        "hong kong",
-        "singapore",
-        "germany",
         "munich",
-        "switzerland",
         "zurich",
-        "france",
         "paris",
-        "italy",
         "genoa",
-        "japan",
         "tokyo",
-        "korea",
-        "south korea",
         "seoul",
-        "canada",
         "toronto",
         "montreal",
-        "美国",
-        "英国",
-        "中国",
         "北京",
         "上海",
         "深圳",
         "杭州",
-        "新加坡",
-        "德国",
-        "瑞士",
-        "日本",
     }
     while len(parts) > 1 and (
         parts[-1] in locations
@@ -221,7 +327,10 @@ def rank_paper(
             matches.extend(fixed)
             scores.extend(match.score for match in fixed)
             continue
-        assessment = (assessments or {}).get(normalize(affiliation.institution))
+        lookup = strip_affiliation_noise(affiliation.institution)
+        assessment = (assessments or {}).get(lookup)
+        if assessment is None:
+            assessment = (assessments or {}).get(normalize(affiliation.institution))
         if assessment is not None:
             evaluated.append(assessment)
             scores.append(assessment.score)

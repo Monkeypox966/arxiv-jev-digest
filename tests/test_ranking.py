@@ -290,3 +290,34 @@ def test_normalize_folds_diacritics_pdf_umlauts_and_curly_apostrophes():
     assert normalize("Technion – Israel") == normalize("Technion - Israel")
     # Preserve Japanese dakuten characters (non-Latin combining marks).
     assert normalize("ロボット工学が進化") == "ロボット工学が進化"
+
+
+def test_strip_affiliation_noise_removes_country_suffixes_and_leading_by_without_losing_campuses():
+    from arxiv_digest.ranking import clean_affiliation_query, strip_affiliation_noise
+
+    assert clean_affiliation_query("VinUniversity, Vietnam") == "VinUniversity"
+    assert (
+        clean_affiliation_query("AIT Austrian Institute of Technology, Austria")
+        == "AIT Austrian Institute of Technology"
+    )
+    assert (
+        clean_affiliation_query("University of Arkansas, Fayetteville, USA")
+        == "University of Arkansas, Fayetteville"
+    )
+    assert clean_affiliation_query("By Crux") == "Crux"
+    # Preserve branch campuses and words merely starting with 'By' or containing 'by'.
+    assert (
+        clean_affiliation_query("The Chinese University of Hong Kong, Shenzhen, China")
+        == "The Chinese University of Hong Kong, Shenzhen"
+    )
+    assert (
+        clean_affiliation_query("The Chinese University of Hong Kong, Shenzhen")
+        == "The Chinese University of Hong Kong, Shenzhen"
+    )
+    assert clean_affiliation_query("ByteDance Seed") == "ByteDance Seed"
+    assert clean_affiliation_query("Woven by Toyota") == "Woven by Toyota"
+    assert clean_affiliation_query("University of Singapore") == "University of Singapore"
+    assert strip_affiliation_noise("VinUniversity, Vietnam") == strip_affiliation_noise(
+        "VinUniversity"
+    )
+    assert strip_affiliation_noise("By Crux") == strip_affiliation_noise("Crux")

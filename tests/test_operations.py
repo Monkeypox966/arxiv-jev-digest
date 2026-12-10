@@ -10,13 +10,14 @@ import pytest
 
 from arxiv_digest.enrichment import Enricher, classify_details
 from arxiv_digest.http import ServiceError
-from arxiv_digest.models import Affiliation, PaperDetails
+from arxiv_digest.models import Affiliation, Decision, PaperDetails
 from arxiv_digest.operations import (
     actions_summary,
     inspect_metadata,
     latest_health,
     notify_failure,
     persist_outbox,
+    screen_papers,
 )
 from arxiv_digest.store import Store
 
@@ -91,6 +92,47 @@ def test_inspect_requires_only_deepseek_never_sends_and_reuses_cache(config, pap
         assert store.db.execute("SELECT count(*) FROM sent").fetchone()[0] == 0
         assert store.db.execute("SELECT count(*) FROM reviewed").fetchone()[0] == 0
         assert store.pending() == []
+
+
+def test_screen_papers_validates_bounds_caches_and_never_sends(config, paper, monkeypatch):
+    model_keys_removed(monkeypatch)
+    monkeypatch.setattr("arxiv_digest.operations.fetch_by_ids", unexpected)
+    with httpx.Client(transport=httpx.MockTransport(unexpected)) as client:
+        with pytest.raises(ValueError, match="1 to 25"):
+            screen_papers(config, client, [])
+        with pytest.raises(ValueError, match="1 to 25"):
+            screen_papers(config, client, [f"2610.{i:05d}" for i in range(26)])
+
+    monkeypatch.setenv("TYPESAFE_API_KEY", "test-screen-key")
+    monkeypatch.setattr("arxiv_digest.operations.fetch_by_ids", lambda *_args: [paper])
+    calls = []
+
+    def judge(_self, actual):
+        calls.append(actual.id)
+        return Decision(
+            score=0.88,
+            interests={"humanoid": 0.88},
+            exclusions={"unrelated": 0.01},
+            excluded=False,
+            model="jev-test",
+        )
+
+    monkeypatch.setattr("arxiv_digest.clients.JevClient.judge", judge)
+    with httpx.Client(transport=httpx.MockTransport(unexpected)) as client:
+        first = screen_papers(config, client, [paper.id])
+        cached = screen_papers(config, client, [paper.id])
+        refreshed = screen_papers(config, client, [paper.id], refresh=True)
+    assert calls == [paper.id, paper.id]
+    assert first["screened"] == first["qualified"] == 1
+    assert first["emails_sent"] == cached["emails_sent"] == refreshed["emails_sent"] == 0
+    first_data = json.loads((Path(first["output_dir"]) / "screening.json").read_text("utf-8"))
+    cached_data = json.loads((Path(cached["output_dir"]) / "screening.json").read_text("utf-8"))
+    assert first_data["papers"][0]["cached"] is False
+    assert cached_data["papers"][0]["cached"] is True
+    assert first_data["papers"][0]["qualified"] is True
+    with Store(config.state_dir) as store:
+        assert store.db.execute("SELECT count(*) FROM sent").fetchone()[0] == 0
+        assert store.db.execute("SELECT count(*) FROM reviewed").fetchone()[0] == 0
 
 
 def test_inspect_rechecks_expired_incomplete_metadata(config, paper, monkeypatch):

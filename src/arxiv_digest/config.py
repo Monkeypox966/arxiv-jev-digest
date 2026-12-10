@@ -153,7 +153,8 @@ class RetentionSettings(Settings):
 class EnrichmentSettings(Settings):
     enabled: bool = False
     timeout_seconds: float = Field(default=45, gt=0, le=120)
-    max_pdf_mb: int = Field(default=25, ge=1, le=50)
+    concurrency: int = Field(default=2, ge=1, le=8)
+    max_pdf_mb: int = Field(default=25, ge=1, le=80)
     max_pdf_pages: int = Field(default=40, ge=2, le=100)
     follow_project_page: bool = True
     incomplete_cache_hours: int = Field(default=24, ge=1, le=168)

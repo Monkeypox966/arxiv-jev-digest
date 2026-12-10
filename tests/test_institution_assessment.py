@@ -352,3 +352,45 @@ def test_pipeline_skips_assessment_for_s_tier_papers_and_generic_subunit_fragmen
         run(config, client, now=NOW, dry_run=True)
     # Neuromeka (co-author of S-tier paper) and generic subunit fragments must be skipped.
     assert calls == ["Laurentian University"]
+
+
+def test_assessor_deduplicates_country_suffixes_and_leading_by_across_memo_cache_and_learned(
+    config, paper, setup_assessor
+):
+    from arxiv_digest.institution_assessment import is_generic_subunit_fragment
+
+    assert is_generic_subunit_fragment("Independent Researcher, USA")
+    assert is_generic_subunit_fragment("School of Computer Science, China")
+
+    model = Model(model_result(institution="Novel Robotics Institute"))
+    with Store(config.state_dir) as store:
+        assessor = InstitutionAssessor(config, None, model, store, now=NOW)
+        first = assessor.assess("Novel Robotics Institute")
+        second = assessor.assess("Novel Robotics Institute, Vietnam")
+        third = assessor.assess("By Novel Robotics Institute, Austria")
+        assert first.score == second.score == third.score == 0.8
+        assert second.institution == "Novel Robotics Institute, Vietnam"
+        assert third.institution == "By Novel Robotics Institute, Austria"
+        assert assessor.lookups == 1
+        assert model.calls == 1
+        assert setup_assessor == ["Novel Robotics Institute"]
+
+        # Fresh assessor instance must hit learned registry for suffixed variant without lookup.
+        fresh = InstitutionAssessor(config, None, model, store, now=NOW + timedelta(days=1))
+        reused = fresh.assess("Novel Robotics Institute, USA")
+        assert reused.status == "assessed" and reused.score == 0.8
+        assert fresh.lookups == 0
+        assert model.calls == 1
+
+    # rank_paper resolves assessment keyed by stripped name for a country-suffixed affiliation.
+    metadata = PaperDetails(
+        affiliations=[Affiliation(institution="Novel Robotics Institute, Vietnam", source=WEBSITE)]
+    )
+    ranked = rank_paper(
+        paper,
+        0.9,
+        metadata,
+        config.ranking,
+        assessments={"novel robotics institute": first},
+    )
+    assert ranked.status == "assessed" and ranked.institution_score == 0.8
