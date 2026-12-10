@@ -61,66 +61,59 @@ assessment_retry_limit_per_run = 25 # Reconsider unsent candidates with deferred
 [[interests]]
 id = "humanoid"
 label = "人形移动与全身行为"
-text = "The paper's primary contribution directly concerns locomotion, balance, push or fall recovery, agile skills, whole-body coordination, loco-manipulation, or physical control policies, world-action models, and benchmarks for humanoid or bipedal robots (real or physics-simulated robotic humanoids such as Unitree G1/H1/R1, Figure, Atlas, iCub, Digit, etc.). Platform names establish the humanoid embodiment, and the title or abstract must connect the contribution to physical humanoid control, behavior, or embodied execution. Exclude SLAM, VIO, odometry, localization, mapping, standalone computer vision or 3D reconstruction, pure computer graphics character animation, ML inference compilers or GPU/APU kernel acceleration benchmarks, pure biological musculoskeletal simulation without a robot, social or pedestrian navigation, dialogue-only agents, standalone dexterous hands, fixed-base single-arm manipulation, generic tabletop VLA/WAMs, video prediction, or a passing mention of a humanoid platform alone. Judge the supplied title and abstract, not potential future applications."
+text = "The paper's primary contribution is locomotion, balance, fall recovery, agile skills, whole-body coordination, loco-manipulation, or physical control policies, world-action models, and benchmarks for humanoid or bipedal robots (real or physics-simulated, e.g., Unitree G1/H1/R1, Figure, Atlas, iCub, Digit). Passing mentions of a humanoid platform, pure musculoskeletal simulation, or generic non-humanoid policies are insufficient."
 weight = 1.0
 
 [[interests]]
 id = "whole_body_control"
 label = "全身控制"
-text = "The paper's primary contribution is whole-body control (whole body control, WBC), floating-base dynamics, centroidal or multi-contact optimal control, or learned whole-body controllers (model-based, hybrid, RL, diffusion, or flow) coordinating a humanoid robot's floating base, legs, torso, and limbs. Require explicit humanoid robot whole-body control as a core focus in the supplied title or abstract; exclude SLAM, VIO, odometry, standalone state estimation, localization, mapping, computer vision, computer graphics, general-purpose multi-domain simulators (e.g., excavation, forestry, heavy machinery, or mobile robots) where humanoid locomotion is only a minor example, wheel-legged-only or quadruped-only controllers without a humanoid upper body, low-level ML inference engines or GPU/APU kernels, standalone dexterous hands, social navigation, and fixed-base single-arm control."
+text = "The paper's primary contribution is whole-body control (WBC), floating-base dynamics, centroidal or multi-contact optimal control, or learned whole-body controllers coordinating a humanoid or bipedal robot's floating base, legs, torso, and limbs. Exclude ML inference compilers/kernels, quadruped-only or wheel-legged-only controllers, and fixed-base arms."
 weight = 1.0
 
-# G1/H1/R1 identify a platform, not a separate relevance pass. Each question still
-# requires a contribution to the stated research task; other humanoids qualify too.
 [[interests]]
 id = "compliance"
 label = "柔顺与力交互控制"
-text = "The paper proposes or evaluates compliant, impedance, admittance, variable-stiffness, torque, force-position, hybrid force-motion, force-aware or contact-aware control, or physical human-robot interaction control on humanoid robots, bipedal robots, or humanoid whole-body and upper-body arms or torso (including Unitree G1/H1/R1). Include both low-level compliance/impedance controllers and force-aware whole-body manipulation or loco-manipulation policies on humanoid platforms. Require an explicit force, contact, stiffness, or compliance mechanism on a humanoid/bipedal robot; exclude standalone dexterous robotic hands, multi-finger in-hand grasping or fingertip tactile manipulation without a humanoid robot body, generic safe or robust control without force regulation, fixed-base industrial single-arm polishing, surgical robots, and exoskeletons."
+text = "The paper's primary contribution is compliant, impedance, admittance, variable-stiffness, torque, force-aware, or physical human-robot interaction control (including force-aware whole-body manipulation) on a humanoid or bipedal robot. Exclude standalone dexterous hands, fixed-base industrial single arms, surgical robots, and exoskeletons."
 weight = 1.0
 
 [[interests]]
 id = "tracking"
 label = "动作追踪、模仿与遥操作"
-text = "The paper contributes whole-body or upper-body reference-motion tracking, motion imitation, mimic or mimicry, human-to-humanoid or video-to-humanoid motion retargeting, motion transitions, or human-to-humanoid teleoperation for humanoid or bipedal robot control (including Unitree G1/H1/R1, iCub, etc.). Require a physical humanoid or bipedal robotic control or retargeting connection in the supplied title or abstract. Exclude standalone dexterous hand-object tracking or hand-only retargeting without a humanoid robot body, social or pedestrian navigation from human videos, standalone computer vision or graphics animation without robot control, biological muscle-driven musculoskeletal biomechanics simulation, medical MIMIC datasets, object tracking, and generic fixed-base single-arm imitation learning."
+text = "The paper's primary contribution is whole-body or upper-body reference-motion tracking, motion imitation, mimicry, human-to-humanoid or video-to-humanoid retargeting, motion transitions, or teleoperation for physical humanoid or bipedal robot control. Exclude hand-only retargeting, biological musculoskeletal simulation, and medical MIMIC datasets."
 weight = 1.0
 
 [[interests]]
 id = "humanoid_manipulation"
 label = "人形操作与移动操作"
-text = "The paper's primary contribution is physical object manipulation, loco-manipulation, whole-body manipulation, bimanual humanoid manipulation, or contact-rich visuomotor/VLA/world-action manipulation policies, datasets, or benchmarks specifically built for or demonstrated on physical humanoid robots (real or physics-simulated humanoid bodies with torso/arms/legs such as Unitree G1/H1/R1, Figure, Optimus, GR-1/2, AgiBot, Galbot, iCub). Require an explicit humanoid-embodied manipulation or whole-body loco-manipulation contribution—merely evaluating a generic VLA, WAM, camera-fault, memory, or inference-acceleration method on pretrained GR00T/pi0 checkpoints or tabletop-only simulation benchmarks (such as LIBERO, CALVIN, SimplerEnv, or tabletop-only RoboCasa) is insufficient. Exclude standalone dexterous robotic hands or dual-arm+dexterous-hand setups without a humanoid torso/body, generic fixed-base single-arm tabletop manipulation (such as Franka/UR5 pick-and-place), VLA inference engines or GPU/APU kernels, social or mobile navigation, pure 2D perception, and surgical manipulation."
+text = "The paper's primary contribution is object manipulation, loco-manipulation, whole-body or bimanual manipulation, or visuomotor/VLA/world-action policies and benchmarks built for physical humanoid robots. Merely testing a generic VLA, WAM, camera-fault, memory, or inference-acceleration method on pretrained GR00T/pi0 or tabletop suites (LIBERO, CALVIN, tabletop RoboCasa) is insufficient; exclude standalone or dual-arm dexterous hands without a humanoid body and fixed-base single arms."
 weight = 1.0
 
 [[interests]]
 id = "motion_methods"
 label = "人形物理运动先验与具身世界动作模型"
-text = "The paper contributes physics-grounded robotic humanoid motion priors, humanoid behavioral foundation models, or humanoid-embodied world-action models (WAMs) directly targeting physical robotic humanoid whole-body control, tracking, or loco-manipulation. Require an explicit robotic humanoid control or sim-to-real connection in the supplied title or abstract. Exclude pure computer graphics character animation or virtual-only character synthesis without robotic humanoid control, computer vision, SLAM/VIO/odometry, generic non-humanoid or fixed-base tabletop robotic-arm WAMs and VLA models, standalone dexterous-hand WAMs or hand-only retargeting, social or pedestrian navigation, biological musculoskeletal simulation, generic video generation, and fixed-base single-arm RL."
+text = "The paper's primary contribution is physics-grounded robotic humanoid motion priors, behavioral foundation models, or humanoid-embodied world-action models targeting physical humanoid control. Exclude non-humanoid/tabletop WAMs and kinematic-only graphics animation without physical robot control."
 weight = 0.75
 
 [[interests]]
 id = "human_motion_sensing"
 label = "面向人形控制的人体运动感知"
-text = "The paper develops human whole-body motion capture, retargeting, or teleoperation interfaces specifically built to drive physical humanoid robot control. Exclude standalone computer vision human pose or mesh estimation, computer graphics motion capture or animation, SLAM/VIO/odometry, standalone hand-only pose or retargeting, clinical or physiotherapy rehabilitation posture estimation, social navigation, video or 3D scene generation without robotic humanoid control, physiology, and generic object tracking."
+text = "The paper captures human whole-body motion (via IMUs, egocentric cameras, or mocap) specifically for humanoid robot retargeting or teleoperation. Exclude hand-only capture, clinical rehab, and standalone CV pose estimation without robotic control utility."
 weight = 0.70
 
 [[exclusions]]
 id = "unrelated"
 label = "无关平台与应用"
-text = "The primary topic is aerial flight or UAVs, wheeled or autonomous driving, marine/USV or underwater robotics, SLAM, visual-inertial or kinematic-inertial odometry (VIO/KIO), localization, mapping, 3D scene reconstruction, standalone computer vision or perception without physical humanoid motor control, computer graphics character animation without physical robotic humanoid control, social, pedestrian, or crowd navigation without humanoid whole-body motor control, surgical or clinical physiotherapy/rehabilitation robotics, powered prostheses or exoskeleton assistance, or purely conversational/social dialogue agents without physical robotic control."
+text = "The primary topic is UAVs/aerial flight, wheeled/autonomous driving, marine robotics, social/pedestrian navigation, surgical/clinical rehabilitation, prostheses/exoskeletons, or dialogue-only agents without physical humanoid motor control."
 
 [[exclusions]]
 id = "musculoskeletal_biomechanics"
 label = "纯生物肌骨仿真"
-text = "The primary topic is biological muscle-driven, muscle-tendon, or neuromechanical musculoskeletal body simulation (including MyoSuite models or muscle-actuated musculoskeletal humanoids) rather than motor- or torque-actuated robotic humanoids."
+text = "The primary topic is biological muscle-driven or neuromechanical musculoskeletal body simulation (such as MyoSuite) rather than motor-actuated robotic humanoids."
 
 [[exclusions]]
 id = "standalone_dexterous_hand"
 label = "纯灵巧手与手内操作"
-text = "The primary topic is a standalone dexterous robotic hand, multi-finger in-hand manipulation (such as pen spinning, finger gaiting, or fingertip tactile control), hand-only retargeting or teleoperation, or a fixed/tabletop single-arm or dual-arm plus dexterous-hand setup without a physical humanoid torso, legs, or humanoid whole-body loco-manipulation system (even when evaluated on tabletop benchmarks such as RoboCasa GR1 or pretrained GR00T)."
-
-[[exclusions]]
-id = "non_humanoid_vla_or_systems"
-label = "非人形通用VLA与底层推理系统"
-text = "The primary contribution is either (a) low-level ML inference engines, GPU/APU/NPU kernels, compilers, quantization, or compute-latency runtime optimization (even if benchmarked on a pretrained humanoid policy or VLA stack such as GR00T or GEAR-SONIC), or (b) a generic fixed-base tabletop robotic-arm VLA, world-action model (WAM), camera-fault, or memory method/benchmark with no physical humanoid robot body, locomotion, whole-body control, or real-humanoid manipulation contribution (merely testing generic methods on pretrained GR00T/pi0 checkpoints or tabletop suites like LIBERO, CALVIN, SimplerEnv, or tabletop-only RoboCasa without humanoid embodiment)."
+text = "The primary topic is a standalone dexterous robotic hand, multi-finger in-hand manipulation, hand-only retargeting, or a fixed single-arm/dual-arm plus dexterous-hand setup without a humanoid robot body."
 
 [deepseek]
 base_url = "https://api.deepseek.com"
