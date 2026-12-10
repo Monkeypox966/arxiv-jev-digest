@@ -469,6 +469,39 @@
       ]
     },
     {
+      "institution": "The University of Electro-Communications",
+      "canonical_name": "University of Electro-Communications",
+      "score": 0.8,
+      "status": "assessed",
+      "confidence": 0.9,
+      "reason": "The University of Electro-Communications has documented research strength in robotics (cs.RO), evidenced by an Advanced Robotics Program and a recent remotely operated water-driven robotic hand research achievement.",
+      "sources": [
+        "https://www.uec.ac.jp/eng/education/ie/c2/index.html",
+        "https://www.uec.ac.jp/eng/news/announcement/2026/20261204_8139.html"
+      ],
+      "identity_sources": [
+        "https://ror.org/02x73b849"
+      ],
+      "identity_evidence": [],
+      "evidence": [
+        {
+          "source": "https://www.uec.ac.jp/eng/education/ie/c2/index.html",
+          "quote": "Advanced Robotics Program Students learn about creating intelligent robots that can coexist with humans."
+        },
+        {
+          "source": "https://www.uec.ac.jp/eng/news/announcement/2026/20261204_8139.html",
+          "quote": "Researchers in Japan have developed a human-sized robotic hand operated through long, narrow water-filled tubes, without sensors or electronics on the hand itself."
+        }
+      ],
+      "assessed_on": "2026-12-10T21:48:16.389199+08:00",
+      "deferred": false,
+      "scope": "38bd68407694fa7d4265d4dba95cc219827f736bfa0278a42d09b04716797e71",
+      "aliases": [
+        "the university of electro-communications",
+        "university of electro-communications"
+      ]
+    },
+    {
       "institution": "VinUniversity",
       "canonical_name": "VinUniversity",
       "score": 0.8,
@@ -510,6 +543,46 @@
       "scope": "38bd68407694fa7d4265d4dba95cc219827f736bfa0278a42d09b04716797e71",
       "aliases": [
         "vinuniversity"
+      ]
+    },
+    {
+      "institution": "École Centrale de Nantes, France",
+      "canonical_name": "École Centrale de Nantes",
+      "score": 0.8,
+      "status": "assessed",
+      "confidence": 0.8,
+      "reason": "The supplied official research pages document substantial concrete robotics achievements: a dedicated robotics platform with the CRAFT cable-driven parallel robot prototype (ANR and EU COVR ROCABLE funding) and a bio-inspired robotics team with the AviNeck demonstrator, indicating strong documented strength in cs.RO.",
+      "sources": [
+        "https://research.ec-nantes.fr/fr/les-plateformes/plateforme-robotique"
+      ],
+      "identity_sources": [
+        "https://ror.org/03nh7d505"
+      ],
+      "identity_evidence": [],
+      "evidence": [
+        {
+          "source": "https://research.ec-nantes.fr/fr/les-plateformes/plateforme-robotique",
+          "quote": "Le prototype CRAFT localisé dans la halle robotique du Laboratoire des sciences du numérique de Nantes (LS2N) à Centrale Nantes est un robot parallèle à câbles composé de huit actionneurs, de huit câbles, d'une plateforme mobile et de capteurs permettant de mesurer les tensions dans les câbles."
+        },
+        {
+          "source": "https://research.ec-nantes.fr/fr/les-plateformes/plateforme-robotique",
+          "quote": "Le développement du prototype CRAFT a été soutenu par le projet CRAFT de l'ANR, subvention ANR-18-CE10-0004 , et par le projet européen COVR ROCABLE, COVR Grant agreement ID : 779966 Financé sous H2020-EU.2.1.1"
+        },
+        {
+          "source": "https://research.ec-nantes.fr/fr/les-plateformes/plateforme-robotique",
+          "quote": "L’équipe robotique et vivant du Laboratoire des sciences du numérique (LS2N) a développé de fortes compétences dans le domaine de la biorobotique au travers de projets concernent principalement les modes de locomotion bio-inspirés"
+        },
+        {
+          "source": "https://research.ec-nantes.fr/fr/les-plateformes/plateforme-robotique",
+          "quote": "Le LS2N s’appuie sur le démonstrateur AviNeck afin de valider les modèles, les simulateurs et les contrôleurs robotiques capables de reproduire les fonctions du cou des oiseaux"
+        }
+      ],
+      "assessed_on": "2026-12-10T21:48:16.389199+08:00",
+      "deferred": false,
+      "scope": "38bd68407694fa7d4265d4dba95cc219827f736bfa0278a42d09b04716797e71",
+      "aliases": [
+        "ecole centrale de nantes",
+        "ecole centrale de nantes, france"
       ]
     },
     {
