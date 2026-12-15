@@ -3,9 +3,9 @@ run-name: ${{ inputs.scheduler_id && format('Daily arXiv Digest · {0}', inputs.
 
 on:
   schedule:
-    # Hourly backup for the independent server: 10:00–23:00 Asia/Shanghai.
+    # Hourly off-peak backup for the independent server: 12:37–23:37 Asia/Shanghai.
     # Keep --daily-after and deploy/ in sync when changing the local time.
-    - cron: '0 2-15 * * *'
+    - cron: '37 4-15 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -88,7 +88,7 @@ jobs:
             preview) uv run --locked --no-dev arxiv-digest run --dry-run ;;
             send|daily)
               if [ "$AUTO_DAILY" = 'true' ]; then
-                uv run --locked --no-dev arxiv-digest run --persist-outbox --daily-after 10:00
+                uv run --locked --no-dev arxiv-digest run --persist-outbox --daily-after 12:00
               else
                 uv run --locked --no-dev arxiv-digest run --persist-outbox
               fi

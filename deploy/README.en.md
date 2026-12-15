@@ -22,7 +22,7 @@ cp scheduler.env.example /etc/arxiv-digest-scheduler.env
 sh install.sh
 ```
 
-The default schedule dispatches once per hour from **10:00 through 23:00 Beijing time**, using UTC `02:00–15:00`. Dispatches continue after a successful email; Actions skips redundant work. `Persistent=yes` catches a missed timer after a server restart.
+The default schedule dispatches once per hour off the top of the hour from **12:07 through 23:07 Beijing time**, using UTC `04:07–15:07`. Dispatches continue after a successful email; Actions skips redundant work. `Persistent=yes` catches a missed timer after a server restart.
 
 ## Delivery safety
 

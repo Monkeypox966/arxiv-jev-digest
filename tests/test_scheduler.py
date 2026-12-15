@@ -9,7 +9,7 @@ from conftest import ROOT
 
 from arxiv_digest.store import Store, recipient_key
 
-NOW = datetime(2026, 10, 29, 10, tzinfo=ZoneInfo("Asia/Shanghai"))
+NOW = datetime(2026, 10, 29, 12, tzinfo=ZoneInfo("Asia/Shanghai"))
 
 
 @pytest.fixture
@@ -41,10 +41,10 @@ def config(scheduler, tmp_path):
     return scheduler.Settings("owner/repository", "fake-test-token", directory=tmp_path)
 
 
-def test_default_10am_guard_skips_all_network_before_due(scheduler, tmp_path):
+def test_default_12pm_guard_skips_all_network_before_due(scheduler, tmp_path):
     settings, api = config(scheduler, tmp_path), API()
-    assert settings.after == "10:00"
-    result = scheduler.tick(settings, api, {}, now=NOW.replace(hour=9, minute=59))
+    assert settings.after == "12:00"
+    result = scheduler.tick(settings, api, {}, now=NOW.replace(hour=11, minute=59))
     assert result["status"] == "not_due" and api.calls == []
     assert scheduler.tick(settings, api, {}, now=NOW)["status"] == "dispatched"
 

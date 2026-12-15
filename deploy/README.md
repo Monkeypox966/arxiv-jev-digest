@@ -15,7 +15,7 @@ sh install.sh
 
 推荐使用仅授权目标仓库的 fine-grained Token，权限为 **Actions: Read and write**。服务器脚本直接调用 GitHub API，不需要安装 GitHub CLI，也不读取 Contents 或投递回执。模型和 SMTP 凭据继续保留在 GitHub Secrets。
 
-默认每天北京时间 **10:00–23:00 每小时触发一次**，对应 UTC `02:00–15:00`。当天已发过邮件后，服务器仍按时发信号，Actions 自行跳过。`Persistent=yes` 使服务器重启后补做错过的检查；本机电脑和 Codex 不需要保持运行。
+默认每天北京时间 **12:07–23:07 每小时触发一次**（避开整点，对应 UTC `04:07–15:07`）。当天已发过邮件后，服务器仍按时发信号，Actions 自行跳过。`Persistent=yes` 使服务器重启后补做错过的检查；本机电脑和 Codex 不需要保持运行。
 
 配置中的 `DIGEST_TIMEZONE` / `DAILY_AFTER` 必须与项目时区及 `--daily-after` 一致；修改每日时段或时区时也修改 timer 的 UTC 时间范围。安装脚本可重复执行，用于更新部署文件。
 

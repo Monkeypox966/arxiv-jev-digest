@@ -2,8 +2,8 @@
 Description=Trigger arXiv Digest hourly during Beijing daytime
 
 [Timer]
-# 02:00–15:00 UTC = 10:00–23:00 Beijing, once per hour.
-OnCalendar=*-*-* 02..15:00:00 UTC
+# 04:07–15:07 UTC = 12:07–23:07 Beijing, once per hour off the top of the hour.
+OnCalendar=*-*-* 04..15:07:00 UTC
 AccuracySec=1s
 RandomizedDelaySec=0
 Persistent=yes

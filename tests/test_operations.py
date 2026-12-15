@@ -300,4 +300,4 @@ def test_workflow_only_exposes_paper_delivery_modes():
     assert "notify-failure" not in workflow
     assert "test-email" not in workflow
     assert "delivery_test" not in workflow
-    assert "arxiv-digest run --persist-outbox --daily-after 10:00" in workflow
+    assert "arxiv-digest run --persist-outbox --daily-after 12:00" in workflow
