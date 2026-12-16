@@ -469,6 +469,44 @@
       ]
     },
     {
+      "institution": "Mitsubishi Electric Research Laboratories (MERL)",
+      "canonical_name": "Mitsubishi Electric Research Laboratories (United States)",
+      "score": 0.8,
+      "status": "assessed",
+      "confidence": 0.9,
+      "reason": "MERL documents substantial concrete robotics research achievements, including a first-place win at the IROS 2026 Humanoid IKEA Assembly Challenge, ICRA and NeurIPS workshop awards, RA-L publications, and broad IROS 2026 contributions across manipulation, robot learning, and multi-agent coordination.",
+      "sources": [
+        "https://www.merl.com/research/robotics"
+      ],
+      "identity_sources": [
+        "https://ror.org/00e2e3n51"
+      ],
+      "identity_evidence": [],
+      "evidence": [
+        {
+          "source": "https://www.merl.com/research/robotics",
+          "quote": "MERL's team MEL-Craft won first place in the Humanoid IKEA Assembly Challenge at IROS 2026, held in Pittsburgh, Pennsylvania."
+        },
+        {
+          "source": "https://www.merl.com/research/robotics",
+          "quote": "MERL made broad contributions to the technical program and robotics community at the 2026 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS 2026)"
+        },
+        {
+          "source": "https://www.merl.com/research/robotics",
+          "quote": "MERL's paper titled: \"Closed-Loop Tactile Controller for Tool Manipulation\" Won the Best Poster Award in the workshop on \"Embracing contacts : Making robots physically interact with our world\"."
+        }
+      ],
+      "assessed_on": "2026-12-16T14:07:22.659421+08:00",
+      "deferred": false,
+      "scope": "38bd68407694fa7d4265d4dba95cc219827f736bfa0278a42d09b04716797e71",
+      "aliases": [
+        "mitsubishi electric research laboratories (merl)",
+        "mitsubishi electric research laboratories (merl), cambridge, ma",
+        "mitsubishi electric research laboratories (merl), cambridge, ma, usa",
+        "mitsubishi electric research laboratories (united states)"
+      ]
+    },
+    {
       "institution": "The University of Electro-Communications",
       "canonical_name": "University of Electro-Communications",
       "score": 0.8,
