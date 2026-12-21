@@ -108,7 +108,7 @@ api_key_env = "DECISION_API_KEY"
 | 后端 | 密钥变量（未设置 `api_key_env` 时） | 地址与型号 |
 | --- | --- | --- |
 | `typesafe` | `TYPESAFE_API_KEY` | 默认官方 Jev 配置 |
-| `openrouter` | `OPENROUTER_API_KEY` | `https://openrouter.ai/api/alpha/decisions`；`typesafe/jev-1.14` |
+| `openrouter` | `OPENROUTER_API_KEY` | `https://openrouter.ai/api/alpha/decisions`；`typesafe/jev-1.16` |
 | 自定义名称 | `DECISION_API_KEY` | 服务商的完整决策接口地址、模型 ID |
 
 GitHub Actions 已传入上述三个 Secret；其他服务的密钥推荐保存为 `DECISION_API_KEY`。本地可用 `api_key_env` 指定其他变量名；在 Actions 使用其他变量名时，也需在工作流 `env` 中传入对应 Secret。切换后先运行 `preview` 检查效果和阈值。兼容性接口测试不等于各家服务已完成真实密钥联调。

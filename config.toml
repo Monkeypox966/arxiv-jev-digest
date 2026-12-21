@@ -22,9 +22,9 @@ catch_up = false # /new only contains the current batch; recover missed days exp
 backend = "typesafe" # or "openrouter" with OPENROUTER_API_KEY
 # Other System One-compatible services: choose a backend label and set model + endpoint.
 # api_key_env = "DECISION_API_KEY" # default for backends other than typesafe/openrouter
-model = "jev-1.14.0"
+model = "jev-1.16.0"
 # For OpenRouter: endpoint = "https://openrouter.ai/api/alpha/decisions"
-# model = "typesafe/jev-1.14"
+# model = "typesafe/jev-1.16"
 endpoint = "https://api.typesafe.ai/v1/systemone"
 concurrency = 8
 requests_per_minute = 600

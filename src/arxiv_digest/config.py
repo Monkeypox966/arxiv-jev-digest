@@ -74,7 +74,7 @@ def https_url(value: str) -> str:
 
 class JevSettings(APISettings):
     backend: str = Field(default="typesafe", pattern=r"^[a-z][a-z0-9_-]{0,47}$")
-    model: str = Field(default="jev-1.14.0", min_length=1)
+    model: str = Field(default="jev-1.16.0", min_length=1)
     endpoint: str = "https://api.typesafe.ai/v1/systemone"
     api_key_env: str | None = Field(default=None, pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")
     _https = field_validator("endpoint")(https_url)

@@ -101,7 +101,7 @@ def atom(ids, total=None, *, abstract="An abstract about language agents."):
 
 def jev_response(config, interest=0.95, exclusion=0.01):
     return {
-        "model": "jev-1.14.0",
+        "model": "jev-1.16.0",
         "answers": {
             **{f"interest_{i.id}": {"type": "noul", "noul": interest} for i in config.interests},
             **{f"exclude_{e.id}": {"type": "noul", "noul": exclusion} for e in config.exclusions},

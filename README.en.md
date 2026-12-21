@@ -106,7 +106,7 @@ Replace the example endpoint and model with your provider's actual values. Backe
 | Backend | Default key variable when `api_key_env` is omitted | Endpoint and model |
 | --- | --- | --- |
 | `typesafe` | `TYPESAFE_API_KEY` | Official Jev defaults |
-| `openrouter` | `OPENROUTER_API_KEY` | `https://openrouter.ai/api/alpha/decisions`; `typesafe/jev-1.14` |
+| `openrouter` | `OPENROUTER_API_KEY` | `https://openrouter.ai/api/alpha/decisions`; `typesafe/jev-1.16` |
 | Custom name | `DECISION_API_KEY` | Provider's full decision endpoint and model ID |
 
 GitHub Actions passes all three Secret names above; use `DECISION_API_KEY` for another provider. Locally, `api_key_env` may name another environment variable. In Actions, a different variable also needs a corresponding Secret mapping in the workflow's `env`. Run `preview` after switching to check results and thresholds. Protocol compatibility tests do not mean every provider has been tested with real credentials.
