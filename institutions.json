@@ -469,6 +469,45 @@
       ]
     },
     {
+      "institution": "IPAL, Singapore",
+      "canonical_name": "Image and Pervasive Access Laboratory",
+      "score": 0.6,
+      "status": "assessed",
+      "confidence": 0.85,
+      "reason": "IPAL has documented robotics research through Theme 6 (Smart Collaborative Robotics), a CHI 2025 systematic literature review on human-robot interaction for blind and low-vision people, and related HRI seminars, but the collaborative robotics theme is new (since Sept 2024) and described as very new, indicating limited but real documented strength in cs.RO rather than substantial achievement.",
+      "sources": [
+        "https://ipal.cnrs.fr/research/projects/theme-6-smart-collaborative-robotics/",
+        "https://ipal.cnrs.fr/human-robot-interaction-for-blind-and-low-vision-people-a-systematic-literature-review/",
+        "https://ipal.cnrs.fr/"
+      ],
+      "identity_sources": [
+        "https://ror.org/00m3mb357"
+      ],
+      "identity_evidence": [],
+      "evidence": [
+        {
+          "source": "https://ipal.cnrs.fr/research/projects/theme-6-smart-collaborative-robotics/",
+          "quote": "The theme Smart Collaborative Robotics focuses on designing new methodologies, based on AI and model based techniques, for improving collaborative robotics, i.e. when a human physically interacts with a robot.  This is a very new theme at IPAL. It started in September 2024"
+        },
+        {
+          "source": "https://ipal.cnrs.fr/human-robot-interaction-for-blind-and-low-vision-people-a-systematic-literature-review/",
+          "quote": "We followed a systematic multi-stage approach and carefully selected a corpus of 76 papers from premier HCI venues. Our review provides a comprehensive overview of application areas, embodiments, and interaction techniques of the developed robotic systems."
+        },
+        {
+          "source": "https://ipal.cnrs.fr/",
+          "quote": "NAII x IPAL Seminar: Effective Human-Robot Collaboration (Oct 15, 2pm)"
+        }
+      ],
+      "assessed_on": "2026-12-22T19:07:25.949482+08:00",
+      "deferred": false,
+      "scope": "38bd68407694fa7d4265d4dba95cc219827f736bfa0278a42d09b04716797e71",
+      "aliases": [
+        "image and pervasive access laboratory",
+        "ipal",
+        "ipal, singapore"
+      ]
+    },
+    {
       "institution": "Mitsubishi Electric Research Laboratories (MERL)",
       "canonical_name": "Mitsubishi Electric Research Laboratories (United States)",
       "score": 0.8,
